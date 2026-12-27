@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-27",
+  "scope": "supervised isolated VRChat practice; software selected new actions; relative visual pattern map",
+  "trials": [
+    {
+      "verified_steps": 4,
+      "places": 3,
+      "feature_ids": 874,
+      "end": "endpoint ambiguous"
+    },
+    {
+      "verified_steps": 11,
+      "places": 4,
+      "end": "endpoint ambiguous"
+    },
+    {
+      "verified_steps": 9,
+      "places": 4,
+      "start": "relocalized from previous ambiguous position by region match",
+      "end": "endpoint ambiguous"
+    },
+    {
+      "verified_steps": 24,
+      "places": 6,
+      "feature_ids": 1670,
+      "start": "saved map region reacquired after previous run stopped",
+      "end": "COMPLETE",
+      "same_region_steps": 14,
+      "known_place_returns": 8,
+      "recovered_during_run": 0
+    }
+  ],
+  "total_verified_steps": 48,
+  "max_continuous_steps": 24,
+  "full_budget_completed": true,
+  "runtime_recovery_test": "synthetic dropped observation followed by independent match; live resumed from prior ambiguous view",
+  "metric_pose": false,
+  "unexplored_world_navigation": false,
+  "raw_frames_published": false
+}

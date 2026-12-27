@@ -51,11 +51,22 @@ def autonomy_summary():
         d=json.loads((ROOT/'training-runs'/'autonomy-status.json').read_text(encoding='utf-8'))
         age=time.time()-float(d['updated'])
         state=d.get('state','UNKNOWN')
-        if age<0 or (state in ('RUNNING','TEACHING') and age>25):state='STALE'
-        return {'state':state,'verified_steps':d.get('verified_steps',0),'last_action':d.get('last_action'),'reason':d.get('reason'),'age_s':round(age,1)}
+        if age<0 or (state in ('RUNNING','TEACHING','RELOCALIZING') and age>25):state='STALE'
+        return {'state':state,'verified_steps':d.get('verified_steps',0),'last_action':d.get('last_action'),'reason':d.get('reason'),'age_s':round(age,1),'places':d.get('places',0),'recovered':d.get('recoveries',d.get('recovered',0)),'location_mode':d.get('location_mode'),'feature_ids':d.get('feature_ids',0)}
     except (OSError,ValueError,TypeError,KeyError):return {'state':'NOT_STARTED','verified_steps':0}
+def identity_summary():
+    try:
+        import numpy as np
+        paths=list((ROOT/'training-runs').glob('identity-*.npz'))
+        if not paths:return {'places':[],'edges':[],'feature_ids':0}
+        p=max(paths,key=lambda x:x.stat().st_mtime)
+        with np.load(p,allow_pickle=False) as z:
+            d=json.loads(str(z['meta']))
+        ids={k:k[:12] for k,_ in d['places'][:24]}
+        return {'places':[{'id':ids[k],'templates':n} for k,n in d['places'][:24]],'edges':[{'source':ids[a],'target':ids[b],'movement':c} for a,b,c in d['edges'][-80:] if a in ids and b in ids],'feature_ids':d['serial'],'metric':False}
+    except (OSError,ValueError,TypeError,KeyError,IndexError):return {'places':[],'edges':[],'feature_ids':0}
 def snapshot():
-    return {"version":"0.12.0","agent":agent_summary(),"autonomy":autonomy_summary(),"live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
+    return {"version":"0.12.0","agent":agent_summary(),"autonomy":autonomy_summary(),"identity":identity_summary(),"live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
 def document(data):
     t=(ROOT/"dashboard.html").read_text(encoding="utf-8-sig")
     # JSON is data, not executable source; escape HTML tag delimiters.
@@ -87,6 +98,8 @@ class Handler(BaseHTTPRequestHandler):
             self.output(json.dumps(map_summary(),ensure_ascii=False).encode(),"application/json")
         elif path.path=="/api/cloud":
             payload=cloud_preview(ROOT/"training-runs");payload["protocol"]="cloud-v2";self.output(json.dumps(payload,ensure_ascii=False).encode(),"application/json")
+        elif path.path=="/api/identity":
+            self.output(json.dumps(identity_summary(),allow_nan=False).encode(),"application/json")
         elif path.path=="/api/autonomy":
             self.output(json.dumps(autonomy_summary()).encode(),"application/json")
         elif path.path=="/api/agent":
@@ -101,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.output(json.dumps(result).encode(),"application/json")
             except (ValueError,OSError,KeyError,IndexError,TypeError):self.send_error(400)
         elif path.path=="/api/state":
-            self.output(json.dumps({"autonomy":autonomy_summary(),"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"live_motion":False},ensure_ascii=False).encode(),"application/json")
+            self.output(json.dumps({"autonomy":autonomy_summary(),"identity":identity_summary(),"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"live_motion":False},ensure_ascii=False).encode(),"application/json")
         else:self.send_error(404)
     def do_POST(self):self.send_error(405)
     def output(self,body,mode):
