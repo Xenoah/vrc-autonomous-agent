@@ -60,3 +60,6 @@ CLI: python -B -X utf8 basic_training.py --train （学習を再実施） / --qu
 
 ### v0.5.1: Optional LAN read-only monitor
 Default remains loopback. For a trusted directly connected RFC1918 LAN only, launch `python dashboard.py --lan-ip <local IPv4> --lan-cidr <connected subnet>`. Both parameters required. The server binds just that interface, validates both peer subnet and Host, and provides no input, microphone, credentials or filesystem endpoints. Never forward ports publicly. Do not run two listeners on the same address.
+
+### v0.5.2 実機教師付き学習
+Skydiveの目視で確認した状態→操作→次状態を results/real-transitions.json として構造化。live_skill_evidence.py は実機デモの結果モデルを更新し、成功・未確認・注意すべき遷移を分ける。模擬Q方策との合算は禁止。未確認、課金画面、曖昧検索、視点が変わるクリックは自動選択しない。recommend は安全条件を満たす明示的許可済み候補だけ順位付けし、実機入力はしない。

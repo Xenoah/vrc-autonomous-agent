@@ -1,0 +1,226 @@
+[
+  {
+    "id": "e01",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "open_quick_menu",
+    "next": "quick_menu",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e02",
+    "source": "skydive_gui_human_label",
+    "state": "quick_menu",
+    "action": "open_avatars",
+    "next": "avatar_menu",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e03",
+    "source": "skydive_gui_human_label",
+    "state": "avatar_menu",
+    "action": "open_owned",
+    "next": "owned_list",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e04",
+    "source": "skydive_gui_human_label",
+    "state": "avatar_menu",
+    "action": "open_recent",
+    "next": "recent_list",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e05",
+    "source": "skydive_gui_human_label",
+    "state": "avatar_menu",
+    "action": "open_worlds",
+    "next": "world_browser",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e06",
+    "source": "skydive_gui_human_label",
+    "state": "world_browser",
+    "action": "open_current_world",
+    "next": "world_details",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e07",
+    "source": "skydive_gui_human_label",
+    "state": "world_details",
+    "action": "new_instance",
+    "next": "instance_dialog",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e08",
+    "source": "skydive_gui_human_label",
+    "state": "instance_dialog",
+    "action": "select_invite",
+    "next": "invite_selected",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e09",
+    "source": "skydive_gui_human_label",
+    "state": "invite_selected",
+    "action": "create_join",
+    "next": "private_spawn",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e10",
+    "source": "skydive_gui_human_label",
+    "state": "private_spawn",
+    "action": "j_map",
+    "next": "map2d",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e11",
+    "source": "skydive_gui_human_label",
+    "state": "map2d",
+    "action": "p_map",
+    "next": "map3d",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e12",
+    "source": "skydive_gui_human_label",
+    "state": "map3d",
+    "action": "j_close",
+    "next": "gameplay",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e13",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "w_tap",
+    "next": "unknown",
+    "outcome": "unverified"
+  },
+  {
+    "id": "e14",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "r_tap",
+    "next": "unknown",
+    "outcome": "unverified"
+  },
+  {
+    "id": "e15",
+    "source": "skydive_gui_human_label",
+    "state": "world_browser",
+    "action": "search_exact",
+    "next": "fuzzy_results",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e16",
+    "source": "skydive_gui_human_label",
+    "state": "fuzzy_results",
+    "action": "choose_recent_verified",
+    "next": "world_details",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e17",
+    "source": "skydive_gui_human_label",
+    "state": "world_details",
+    "action": "select_you_are_here",
+    "next": "invite_current",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e18",
+    "source": "skydive_gui_human_label",
+    "state": "world_details",
+    "action": "back_arrow",
+    "next": "fuzzy_results",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e19",
+    "source": "skydive_gui_human_label",
+    "state": "avatar_menu",
+    "action": "explore_avatars",
+    "next": "paid_shop",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e20",
+    "source": "skydive_gui_human_label",
+    "state": "paid_shop",
+    "action": "return_avatar_menu",
+    "next": "avatar_menu",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e21",
+    "source": "skydive_gui_human_label",
+    "state": "world_details",
+    "action": "new_instance",
+    "next": "instance_dialog",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e22",
+    "source": "skydive_gui_human_label",
+    "state": "instance_dialog",
+    "action": "select_invite",
+    "next": "invite_selected",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e23",
+    "source": "skydive_gui_human_label",
+    "state": "invite_selected",
+    "action": "create_join",
+    "next": "private_spawn",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e24",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "click_screen",
+    "next": "camera_changed",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e25",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "click_screen",
+    "next": "camera_changed",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e26",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "w_tap",
+    "next": "unknown",
+    "outcome": "unverified"
+  },
+  {
+    "id": "e27",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "a_tap",
+    "next": "unknown",
+    "outcome": "unverified"
+  },
+  {
+    "id": "e28",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "f4_tap",
+    "next": "unknown",
+    "outcome": "unverified"
+  }
+]

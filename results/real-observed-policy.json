@@ -1,0 +1,302 @@
+{
+  "schema": 1,
+  "source": "manual confirmed screen transitions, not autonomous execution",
+  "events": 28,
+  "verified": 23,
+  "unknown": 5,
+  "caution": 5,
+  "policy": [
+    {
+      "state": "avatar_menu",
+      "action": "explore_avatars",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 1,
+      "outcomes": {
+        "paid_shop": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "avatar_menu",
+      "action": "open_owned",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "owned_list": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "avatar_menu",
+      "action": "open_recent",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "recent_list": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "avatar_menu",
+      "action": "open_worlds",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "world_browser": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "fuzzy_results",
+      "action": "choose_recent_verified",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "world_details": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "gameplay",
+      "action": "a_tap",
+      "verified": 0,
+      "unknown": 1,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {},
+      "verified_posterior": 0.5,
+      "proposal_only": true
+    },
+    {
+      "state": "gameplay",
+      "action": "click_screen",
+      "verified": 2,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 2,
+      "outcomes": {
+        "camera_changed": 2
+      },
+      "verified_posterior": 0.75,
+      "proposal_only": true
+    },
+    {
+      "state": "gameplay",
+      "action": "f4_tap",
+      "verified": 0,
+      "unknown": 1,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {},
+      "verified_posterior": 0.5,
+      "proposal_only": true
+    },
+    {
+      "state": "gameplay",
+      "action": "open_quick_menu",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "quick_menu": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "gameplay",
+      "action": "r_tap",
+      "verified": 0,
+      "unknown": 1,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {},
+      "verified_posterior": 0.5,
+      "proposal_only": true
+    },
+    {
+      "state": "gameplay",
+      "action": "w_tap",
+      "verified": 0,
+      "unknown": 2,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {},
+      "verified_posterior": 0.5,
+      "proposal_only": true
+    },
+    {
+      "state": "instance_dialog",
+      "action": "select_invite",
+      "verified": 2,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "invite_selected": 2
+      },
+      "verified_posterior": 0.75,
+      "proposal_only": true
+    },
+    {
+      "state": "invite_selected",
+      "action": "create_join",
+      "verified": 2,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "private_spawn": 2
+      },
+      "verified_posterior": 0.75,
+      "proposal_only": true
+    },
+    {
+      "state": "map2d",
+      "action": "p_map",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "map3d": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "map3d",
+      "action": "j_close",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "gameplay": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "paid_shop",
+      "action": "return_avatar_menu",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "avatar_menu": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "private_spawn",
+      "action": "j_map",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "map2d": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "quick_menu",
+      "action": "open_avatars",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "avatar_menu": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "world_browser",
+      "action": "open_current_world",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "world_details": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "world_browser",
+      "action": "search_exact",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 1,
+      "outcomes": {
+        "fuzzy_results": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "world_details",
+      "action": "back_arrow",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 1,
+      "outcomes": {
+        "fuzzy_results": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    },
+    {
+      "state": "world_details",
+      "action": "new_instance",
+      "verified": 2,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "instance_dialog": 2
+      },
+      "verified_posterior": 0.75,
+      "proposal_only": true
+    },
+    {
+      "state": "world_details",
+      "action": "select_you_are_here",
+      "verified": 1,
+      "unknown": 0,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {
+        "invite_current": 1
+      },
+      "verified_posterior": 0.6667,
+      "proposal_only": true
+    }
+  ],
+  "live_motion": false
+}
