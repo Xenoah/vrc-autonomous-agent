@@ -10,8 +10,8 @@ STOP=RUNS/"agent-stop.flag"
 LOCK=RUNS/"agent-operator.lock"
 STATUS=RUNS/"agent-readiness.json"
 ROLE=RUNS/"teacher-role-signatures.json"
-ACTIONS={"forward","backward","left","right","look_left","look_right","jump"}
-EXPECTED={**{x:"move_"+x+"_visual" for x in ("forward","backward","left","right")},"look_left":"look_left","look_right":"look_right","jump":"jump_visual"}
+ACTIONS={"forward","backward","left","right","look_left","look_right","jump","step_jump"}
+EXPECTED={**{x:"move_"+x+"_visual" for x in ("forward","backward","left","right")},"look_left":"look_left","look_right":"look_right","jump":"jump_visual","step_jump":"step_jump_observed"}
 @dataclass(frozen=True)
 class Admission:
     muse_released:bool=False
@@ -85,7 +85,7 @@ def local_records():
     except (OSError,ValueError):return []
 def expected_route(route):
     if not 1<=len(route)<=4 or any(x not in ACTIONS for x in route):raise ValueError("route is not one teacher-cleared bounded segment")
-    if "jump" in route and len(route)!=1:raise ValueError("jump must be an individually inspected trial")
+    if any(x in ("jump","step_jump") for x in route) and len(route)!=1:raise ValueError("jump must be an individually inspected trial")
     return [EXPECTED[x] for x in route]
 def execute_segment(route,admission,observe,act,*,clock=time.monotonic,stop=lambda:False,deadline=20):
     """Finite feedback loop; rejects before each action and stops on first uncertain result.
@@ -146,6 +146,7 @@ def record_role(role,world,admission):
 def real_segment(route,admission,world,duration_ms=100,map_enabled=True):
     """Owner-present private-only route. Current world-bound calibration required."""
     if not admission.allowed():raise RuntimeError("fresh handoff required")
+    if "step_jump" in route and map_enabled:raise ValueError("step jump requires no-map until teacher confirms landing")
     if "jump" in route and (duration_ms!=100 or map_enabled):raise ValueError("jump requires 100ms and no-map")
     if duration_ms not in (100,150,200):raise ValueError("teacher-cleared pulse maximum 200ms")
     from live_replay import window,listener_matches,append
@@ -179,6 +180,7 @@ def real_segment(route,admission,world,duration_ms=100,map_enabled=True):
         def act(action):
             nonlocal last,mapped
             if action.startswith("look_"):r,after,perf=pulse(action[5:],kind="look",duration=.075,admit=admit)
+            elif action=="step_jump":r,after,perf=pulse("forward",kind="step_jump",duration=duration_ms/1000,admit=admit)
             else:r,after,perf=pulse(action,kind="move",duration=duration_ms/1000,admit=admit)
             if action=="jump":
                 from terrain_guard import grade_vertical

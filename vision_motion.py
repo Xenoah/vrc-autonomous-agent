@@ -8,14 +8,15 @@ import cv2
 cv2.setNumThreads(1)
 def u8(a):
     return np.clip(a*255,0,255).astype(np.uint8)
-def match_background(first,second):
+def match_background(first,second,nfeatures=160):
     if first.shape!=second.shape or first.ndim!=2:return None
     h,w=first.shape
     if min(h,w)<100:return None
     mask=np.full((h,w),255,np.uint8)
     mask[:int(h*.11),:]=0;mask[-int(h*.08):,:]=0
     mask[:int(h*.35),int(w*.68):]=0 # self-view and HUD
-    orb=cv2.ORB_create(nfeatures=160,edgeThreshold=10,patchSize=21,fastThreshold=12)
+    if not 160<=nfeatures<=500:raise ValueError("bounded features")
+    orb=cv2.ORB_create(nfeatures=nfeatures,edgeThreshold=10,patchSize=21,fastThreshold=12)
     p,d=orb.detectAndCompute(u8(first),mask);q,e=orb.detectAndCompute(u8(second),mask)
     if d is None or e is None or len(d)<15 or len(e)<15:return None
     good=[]
@@ -58,3 +59,33 @@ def metric_points(a,b,K,known_baseline_m):
     valid=np.isfinite(points).all(axis=1)&(points[:,2]>0)&(second_points[:,2]>0)
     if valid.sum()<12:raise ValueError("insufficient positive depth")
     return points[valid],parallax
+
+def radial_lk_evidence(first, second):
+    """Independently verify radial optical flow without a planar homography.
+    Mixed-depth scenes can reject valid ORB correspondences in homography RANSAC.
+    Four quadrants and forward/backward checks reject isolated moving objects.
+    """
+    if first.shape!=second.shape or first.ndim!=2:return None
+    h,w=first.shape;mask=np.full((h,w),255,np.uint8)
+    mask[:int(h*.12)]=0;mask[-int(h*.08):]=0;mask[:int(h*.36),int(w*.68):]=0
+    f,b=u8(first),u8(second)
+    p=cv2.goodFeaturesToTrack(f,240,.012,5,mask=mask)
+    if p is None or len(p)<40:return None
+    q,ok,_=cv2.calcOpticalFlowPyrLK(f,b,p,None,winSize=(25,25),maxLevel=3)
+    if q is None or ok is None:return None
+    back,ok2,_=cv2.calcOpticalFlowPyrLK(b,f,q,None,winSize=(25,25),maxLevel=3)
+    if back is None or ok2 is None:return None
+    good=(ok.ravel()==1)&(ok2.ravel()==1)&(np.linalg.norm((back-p).reshape(-1,2),axis=1)<1.0)
+    x=p[good].reshape(-1,2);y=q[good].reshape(-1,2)
+    if len(x)<40 or good.mean()<.60:return None
+    c=np.array([w/2,h/2]);r=x-c;n=np.linalg.norm(r,axis=1);d=y-x
+    use=n>12;r=r[use];d=d[use];n=n[use]
+    radial=(d*r).sum(axis=1)/n
+    med=float(np.median(radial));support=float(np.mean(np.sign(radial)==np.sign(med)))
+    quadrants=[]
+    for a in (-1,1):
+        for b in (-1,1):
+            k=(np.sign(r[:,0])==a)&(np.sign(r[:,1])==b)
+            if k.sum()>=8:quadrants.append(float(np.median(radial[k])))
+    if len(quadrants)<4 or abs(med)<.6 or support<.78 or not all(np.sign(v)==np.sign(med) and abs(v)>.25 for v in quadrants):return None
+    return {'radial_lk_px':round(med,3),'radial_lk_support':round(support,3),'radial_lk_tracks':len(radial),'radial_lk_quadrants':[round(v,3) for v in quadrants],'radial_lk_fb_fraction':round(float(good.mean()),3)}

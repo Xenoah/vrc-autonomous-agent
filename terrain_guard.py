@@ -29,3 +29,13 @@ def grade_vertical(scores,teacher_target=False):
     if net>4:return {"state":"HIGHER_LANDING_HINT","traversable":False,"teacher_target":bool(teacher_target)}
     if net<-4:return {"state":"LOWER_LANDING_OR_FALL_HINT","traversable":False}
     return {"state":"UNVERIFIED","traversable":False}
+
+def grade_step(scores):
+    """During translation, vertical image drift also contains perspective change.
+    Preserve the raw hint for review, but never infer landing elevation from it.
+    """
+    prior=grade_vertical(scores,teacher_target=True)
+    hint=prior['state']
+    if hint in ('JUMP_RETURNED_VISUAL','HIGHER_LANDING_HINT','LOWER_LANDING_OR_FALL_HINT'):
+        return {'state':'JUMP_OBSERVED_TRANSLATION_AMBIGUOUS','raw_pixel_hint':hint,'traversable':False,'teacher_review_required':True}
+    return prior

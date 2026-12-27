@@ -49,11 +49,12 @@ def movement_packet(direction,value):
     suffix={"forward":"MoveForward","backward":"MoveBackward","left":"MoveLeft","right":"MoveRight","jump":"Jump"}[direction]
     return osc_string("/input/"+suffix)+osc_string(",i")+struct.pack(">i",value)
 def pulse(direction,kind="look",duration=None,admit=None):
-    if kind not in ("look","move","compound"):raise ValueError("bad kind")
+    if kind not in ("look","move","compound","step_jump"):raise ValueError("bad kind")
     if kind in ("look","compound") and direction not in ("left","right"):raise ValueError("bad direction")
+    if kind=="step_jump" and direction!="forward":raise ValueError("bounded forward jump only")
     if kind=="move" and direction not in ("forward","backward","left","right","jump"):raise ValueError("bad movement")
     if duration is None:duration=.075 if kind=="look" else .10
-    if not .05<=duration<=.20 or (kind in ("look","compound") and duration>.10) or (direction=="jump" and duration>.10):raise ValueError("bounded pulse duration")
+    if not .05<=duration<=.20 or (kind in ("look","compound") and duration>.10) or (direction=="jump" and duration>.10) or (kind=="step_jump" and duration>.20):raise ValueError("bounded pulse duration")
     from windows_capture import WindowsCapture
     hwnd,pid=window()
     if not listener_matches(pid):raise RuntimeError("OSC unavailable")
@@ -80,6 +81,7 @@ def pulse(direction,kind="look",duration=None,admit=None):
             def packets(v):
                 if kind=="look":return [digital_look_packet(direction,v)]
                 if kind=="move":return [movement_packet(direction,v)]
+                if kind=="step_jump":return [movement_packet("forward",v),movement_packet("jump",v)]
                 run=osc_string("/input/Run")+osc_string(",i")+struct.pack(">i",v)
                 if v==1:return [run,movement_packet("forward",v),movement_packet("jump",v),digital_look_packet(direction,v)]
                 return [movement_packet("forward",v),movement_packet("jump",v),digital_look_packet(direction,v),run]
@@ -99,7 +101,7 @@ def pulse(direction,kind="look",duration=None,admit=None):
             finally:
                 for _ in range(5):send(0);time.sleep(.025)
             end=time.monotonic()
-            time.sleep(1.10 if kind=="compound" or (kind=="move" and direction=="jump") else .40)
+            time.sleep(1.10 if kind in ("compound","step_jump") or (kind=="move" and direction=="jump") else .40)
     finally:
         ctrl.stop();ctrl.wait()
     if error or len(images)<8:raise RuntimeError("capture interrupted after pulse")
@@ -109,6 +111,9 @@ def pulse(direction,kind="look",duration=None,admit=None):
         # stop evidence, and structural observation, are admitted here.
         from vision_motion import match_background
         match=match_background(images[0],images[-1]);result["actual"]="unknown";result["metric_position"]=False
+        if match is None or len(match[0])<40 or match[2]<.8:
+            dense=match_background(images[0],images[-1],nfeatures=380)
+            if dense is not None and (match is None or (len(dense[0])>=40 and dense[2]>=.8)):match=dense;result["adaptive_match_features"]=380
         if match is not None:
             a,b,ratio=match;delta=b-a;center=np.array([160.,120.]);radial=a-center
             radial_amount=(delta*radial).sum(axis=1)/np.maximum(np.linalg.norm(radial,axis=1),1.)
@@ -138,6 +143,18 @@ def pulse(direction,kind="look",duration=None,admit=None):
                 elif direction=="right" and dx<-1.5:result["actual"]="move_right_visual"
                 elif direction=="jump" and result.get("vertical_excursion_px",0)>4 and abs(result.get("vertical_net_px",999))<3:result["actual"]="jump_visual"
 
+        if result['actual']=='unknown' and direction in ('forward','backward') and result.get('stop') and result.get('tracking_coverage',0)>=.85 and result.get('max_missing_pairs',99)<=3:
+            from vision_motion import radial_lk_evidence
+            lk=radial_lk_evidence(images[0],images[-1]);noise=radial_lk_evidence(images[0],images[2])
+            if lk and noise is None:
+                result.update(lk)
+                rad=lk['radial_lk_px']
+                if (direction=='forward' and rad>1.) or (direction=='backward' and rad<-1.):result['actual']='move_'+direction+'_visual'
+    if kind=="step_jump":
+        from terrain_guard import grade_step
+        result["terrain"]=grade_step(result)
+        result["actual"]="step_jump_observed" if result["terrain"]["state"] =="JUMP_OBSERVED_TRANSLATION_AMBIGUOUS" else "unknown"
+        result["metric_position"]=False
     if kind=="compound":
         # Separate tracking and stop from actual speed/height/distance.
         expected="look_"+direction
