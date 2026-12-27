@@ -23,6 +23,12 @@ class AtlasTest(unittest.TestCase):
     def test_ambiguous_no_alias(self):
         a=WorldAtlas("test");m=SparseMap("test");m.add("A",self.im);m.add("B",self.im,from_name="A");a.add_map("1",m)
         n=a.nodes["1:A"];self.assertEqual(a.locate(n.p,n.d)["state"],"ambiguous")
+    def test_region_hint_no_motion(self):
+        a=WorldAtlas("test");m=SparseMap("test");m.add("A",self.im);m.add("B",self.im,from_name="A");a.add_map("1",m)
+        # Deliberately keep separate landmark identities in the one observed region.
+        a.build_aliases();a.alias={"1:A":"1:A","1:B":"1:B"}
+        n=a.nodes["1:A"];r=a.locate(n.p,n.d);self.assertEqual(r["state"],"region_candidate");self.assertFalse(r["motion_allowed"])
+        a.confirm(r,1,1);a.confirm(r,1.3,1);self.assertEqual(a.confirm(r,1.6,1),"REGION_HINT")
     def test_no_spatial_coverage(self):
         rng=np.random.default_rng(4);d=rng.integers(0,256,(40,32),dtype=np.uint8);p=rng.random((40,2),dtype=np.float32)*.05
         self.assertIsNone(quality(Landmark("a",p,d),Landmark("b",p,d)))

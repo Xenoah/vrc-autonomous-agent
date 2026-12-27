@@ -34,7 +34,7 @@ def quality(a,b):
 class WorldAtlas:
     def __init__(self,world,max_frames=128):
         if not world or not 2<=max_frames<=256:raise ValueError("world and bounded size required")
-        self.world=world;self.max_frames=max_frames;self.nodes={};self.edges=set();self.alias={};self.temporal=deque(maxlen=3)
+        self.world=world;self.max_frames=max_frames;self.nodes={};self.edges=set();self.alias={};self.components={};self.temporal=deque(maxlen=3)
     def add_map(self,survey,map_):
         if map_.world_key!=self.world:raise ValueError("world mismatch")
         if len(self.nodes)+len(map_.frames)>self.max_frames:raise ValueError("frame limit")
@@ -60,6 +60,21 @@ class WorldAtlas:
                 q=quality(n,self.nodes[j])
                 if q and q["inliers"]>=45 and q["ratio"]>=.8 and q["coverage"]>=5 and q["view_displacement"]<=.035:found.append(j)
             self.alias[k]=found[0] if len(found)==1 else k
+        # Observed adjacency plus near-view links form topological regions only,
+        # not traversable or metric routes. Duplicate-view ambiguity is retained.
+        graph=defaultdict(set)
+        for u,v in list(self.edges)+list(self.alias.items()):
+            graph[u].add(v);graph[v].add(u)
+        self.components={};seen=set()
+        for k in sorted(self.nodes):
+            if k in seen:continue
+            stack=[k];seen.add(k);members=[]
+            while stack:
+                u=stack.pop();members.append(u)
+                for v in graph[u]:
+                    if v not in seen:seen.add(v);stack.append(v)
+            rep=min(members)
+            for v in members:self.components[v]=rep
         return len(set(self.alias.values()))
     def locate(self,p,d,excluded=()):
         a=Landmark("query",p,d);hits=[];excluded=set(excluded)
@@ -70,15 +85,24 @@ class WorldAtlas:
         hits.sort(reverse=True,key=lambda x:x[0])
         if not hits:return {"state":"unknown","motion_allowed":False,"metric":False}
         n,k,q=hits[0];group=self.alias.get(k,k)
-        if any(other>=n*.83 and self.alias.get(j,j)!=group for other,j,_ in hits[1:]):return {"state":"ambiguous","motion_allowed":False,"metric":False}
+        ties=[(other,j,qq) for other,j,qq in hits if other>=n*.83]
+        if any(self.alias.get(j,j)!=group for _,j,_ in ties):
+            # Same connected local area or nearly identical image views remain
+            # explicitly ambiguous in exact position, but perception need not freeze.
+            regions={self.components.get(j) for _,j,_ in ties}
+            if self.components and None not in regions and len(regions)==1:
+                return {"state":"region_candidate","region":next(iter(regions)),"candidate_count":len(ties),"metric":False,"motion_allowed":False}
+            if self.components and all(other>=80 and qq["view_displacement"]<=.011 and qq["coverage"]>=5 for other,j,qq in ties):
+                return {"state":"view_equivalent_candidate","region":min(self.alias.get(j,j) for _,j,_ in ties),"candidate_count":len(ties),"metric":False,"motion_allowed":False}
+            return {"state":"ambiguous","motion_allowed":False,"metric":False}
         return {"state":"candidate","landmark":k,"group":group,"quality":q,"metric":False,"motion_allowed":False}
     def confirm(self,observation,stamp,revision):
-        if observation.get("state")!="candidate" or not np.isfinite(stamp):
+        if observation.get("state") not in ("candidate","region_candidate","view_equivalent_candidate") or not np.isfinite(stamp):
             self.temporal.clear();return "LOST"
-        k=observation["group"]
+        kind=observation["state"];k=(kind,observation.get("group",observation.get("region")))
         if self.temporal and (revision!=self.temporal[-1][2] or k!=self.temporal[-1][0] or not 0<stamp-self.temporal[-1][1]<=1.5):self.temporal.clear()
         self.temporal.append((k,stamp,revision))
-        return "RELOCALIZED_HINT" if len(self.temporal)==3 else "VERIFYING"
+        return ({"candidate":"RELOCALIZED_HINT","region_candidate":"REGION_HINT","view_equivalent_candidate":"VIEW_EQUIVALENT_HINT"}[kind]) if len(self.temporal)==3 else "VERIFYING"
     def route(self,start,goal):
         # Directed, observed transitions only. No inferred traversability or reversing.
         if start not in self.nodes or goal not in self.nodes:return []
@@ -91,7 +115,7 @@ class WorldAtlas:
                 if v not in seen:seen.add(v);q.append(path+[v])
         return []
     def summary(self):
-        return {"frames":len(self.nodes),"near_view_groups":len(set(self.alias.values())) if self.alias else len(self.nodes),"observed_directed_edges":len(self.edges),"feature_bytes":sum(n.p.nbytes+n.d.nbytes for n in self.nodes.values()),"metric":False,"motion_allowed":False}
+        return {"frames":len(self.nodes),"near_view_groups":len(set(self.alias.values())) if self.alias else len(self.nodes),"observed_directed_edges":len(self.edges),"topological_regions":len(set(self.components.values())),"feature_bytes":sum(n.p.nbytes+n.d.nbytes for n in self.nodes.values()),"metric":False,"motion_allowed":False}
 def load_atlases(root=None):
     groups={}
     for i,path in enumerate(map_paths() if root is None else map_paths(root)):
@@ -103,13 +127,14 @@ def load_atlases(root=None):
     return groups
 def benchmark():
     # Stored user-approved private descriptors only; no raw frames/input and no private names in output.
-    groups=load_atlases();rows=[];ms=[];total=0;unique=0;ambiguous=0;unknown=0
+    groups=load_atlases();rows=[];ms=[];total=0;unique=0;ambiguous=0;unknown=0;region=0
     for a in groups.values():
         for k,n in a.nodes.items():
             t=time.perf_counter();x=a.locate(n.p,n.d);ms.append((time.perf_counter()-t)*1000);total+=1
             if x["state"]=="candidate" and x["group"]==a.alias.get(k,k):unique+=1
             elif x["state"]=="ambiguous":ambiguous+=1
+            elif x["state"] in ("region_candidate","view_equivalent_candidate"):region+=1
             else:unknown+=1
         rows.append(a.summary())
-    return {"scope":"same-frame replay of stored feature arrays, no pose ground truth","world_groups":len(groups),"frames":total,"self_retrieval":unique,"ambiguous":ambiguous,"unknown":unknown,"median_ms":round(float(np.median(ms)),3) if ms else None,"p95_ms":round(float(np.percentile(ms,95)),3) if ms else None,"groups":rows}
+    return {"scope":"same-frame replay of stored feature arrays, no pose ground truth","world_groups":len(groups),"frames":total,"self_retrieval":unique,"ambiguous":ambiguous,"region_or_equivalent":region,"unknown":unknown,"median_ms":round(float(np.median(ms)),3) if ms else None,"p95_ms":round(float(np.percentile(ms,95)),3) if ms else None,"groups":rows}
 if __name__=="__main__":print(json.dumps(benchmark()))

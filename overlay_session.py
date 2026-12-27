@@ -6,7 +6,7 @@ from pathlib import Path
 from agent_supervisor import memory_mib,STOP,Lease
 from runtime import ready,launch_vision,stop_owned
 ROOT=Path(__file__).resolve().parent
-def run(seconds,semantic,launch,admitted,atlas_world=None):
+def run(seconds,semantic,launch,admitted,atlas_world=None,fast=False):
     if not admitted:raise RuntimeError("fresh private owner handoff required")
     if not 1<=seconds<=300:raise ValueError("bounded overlay duration")
     if STOP.exists() or (ROOT/"training-runs/overlay-stop.flag").exists():raise RuntimeError("stop latch set")
@@ -21,6 +21,7 @@ def run(seconds,semantic,launch,admitted,atlas_world=None):
                     owned=launch_vision(cancel)
             cmd=[sys.executable,"-B",str(ROOT/"overlay_monitor.py"),"--overlay","--seconds",str(seconds)]
             if semantic:cmd.append("--semantic")
+            if fast:cmd.append("--fast-detector")
             if atlas_world:cmd.extend(["--atlas-world",atlas_world])
             observer=subprocess.Popen(cmd,cwd=ROOT)
             deadline=time.monotonic()+seconds+8
@@ -35,6 +36,6 @@ def run(seconds,semantic,launch,admitted,atlas_world=None):
             cancel.set()
             stop_owned(observer);stop_owned(owned)
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--seconds",type=int,default=30);p.add_argument("--semantic",action="store_true");p.add_argument("--start-local-vision",action="store_true");p.add_argument("--atlas-world")
+    p=argparse.ArgumentParser();p.add_argument("--seconds",type=int,default=30);p.add_argument("--semantic",action="store_true");p.add_argument("--start-local-vision",action="store_true");p.add_argument("--atlas-world");p.add_argument("--fast-detector",action="store_true")
     for f in ("muse-released","private-solo","owner-present"):p.add_argument("--"+f,action="store_true")
-    a=p.parse_args();raise SystemExit(run(a.seconds,a.semantic,a.start_local_vision,a.muse_released and a.private_solo and a.owner_present,a.atlas_world))
+    a=p.parse_args();raise SystemExit(run(a.seconds,a.semantic,a.start_local_vision,a.muse_released and a.private_solo and a.owner_present,a.atlas_world,a.fast_detector))

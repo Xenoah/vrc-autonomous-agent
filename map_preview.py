@@ -92,7 +92,7 @@ def vision_preview(root=ROOT,now=None):
             if t.shape==(3,) and r.shape==(3,3) and np.isfinite(t).all() and np.isfinite(r).all() and abs(np.linalg.norm(t)-1)<.02:
                 angles=[np.degrees(np.arctan2(r[2,1],r[2,2])),np.degrees(np.arctan2(-r[2,0],np.hypot(r[0,0],r[1,0]))),np.degrees(np.arctan2(r[1,0],r[0,0]))]
                 pose={"translation_unit":t.tolist(),"rotation_deg":np.round(angles,3).tolist(),"metric":False}
-        ms=float(d["processing_ms"]);hz=float(d["sample_fps"])
-        if not np.isfinite([ms,hz]).all() or not 0<=ms<=10000 or not 0<=hz<=30:return offline
-        return {"active":True,"state":str(d["state"])[:24],"points":points.tolist(),"count":len(points),"flow_px":flow,"track_inliers":max(0,min(10000,int(d["track_inliers"]))),"processing_ms":ms,"sample_fps":hz,"age_ms":round(age*1000),"pose":pose,"metric":False}
+        ms=float(d["processing_ms"]);hz=float(d["sample_fps"]);actual=float(d.get("actual_fps",hz))
+        if not np.isfinite([ms,hz,actual]).all() or not 0<=ms<=10000 or not 0<=hz<=30 or not 0<=actual<=60:return offline
+        return {"active":True,"state":str(d["state"])[:24],"points":points.tolist(),"count":len(points),"flow_px":flow,"track_inliers":max(0,min(10000,int(d["track_inliers"]))),"processing_ms":ms,"sample_fps":hz,"actual_fps":actual,"age_ms":round(age*1000),"pose":pose,"metric":False}
     except (OSError,ValueError,KeyError,TypeError,OverflowError):return offline

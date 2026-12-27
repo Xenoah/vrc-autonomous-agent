@@ -9,6 +9,14 @@ class SemanticTest(unittest.TestCase):
     def test_ad_gate_and_shape(self):
         d=boxes({"detections":[{"kind":"advertisement","box":[.1,.1,.5,.5],"confidence":.5},{"kind":"navigation_sign","box":[.2,.2,.4,.4],"confidence":.99},{"kind":"navigation_sign","box":[.7,.2,.9,.4],"confidence":.99},{"kind":"avatar","box":[0,0,1,1],"confidence":.7},{"kind":"obstacle","box":[0,0,2,1],"confidence":1}]})
         self.assertEqual(len(ocr_regions(d)),1);self.assertEqual(d[-1]["kind"],"unknown")
+    def test_adjacent_ad_with_exit_text_never_ocr(self):
+        im=np.zeros((240,320,3),dtype=np.uint8);im[24:80,32:144]=(0,200,0);im[24:80,180:290]=(200,0,200)
+        data=[{"kind":"navigation_sign","box":[.1,.1,.45,.34],"confidence":.97},{"kind":"navigation_sign","box":[.56,.1,.91,.34],"confidence":.99},{"kind":"advertisement","box":[.55,.09,.92,.35],"confidence":.6}]
+        seen=[]
+        def fake_ocr(crop,lang):
+            seen.append(tuple(np.asarray(crop).mean((0,1)).astype(int)));return ["EXIT"]
+        results=inspect(im,Fake(data),fake_ocr,"en-US")
+        self.assertEqual(len(seen),1);self.assertGreater(seen[0][1],100);self.assertFalse(any(x["kind"]=="advertisement" for x in results));self.assertEqual(sum(bool(x.get("cues")) for x in results),1)
     def test_native_grounding(self):
         d=boxes({"detections":[["avatar",200,300,450,850,"clear"],["advertisement",500,0,800,200,"uncertain"],["navigation_sign",550,10,700,100,"clear"],["navigation_sign",10,10,100,100,"clear"],["obstacle",0,0,1200,500,"clear"]]})
         self.assertEqual(len(d),4);self.assertEqual(d[0]["box"],[.2,.3,.45,.85]);self.assertIsNone(d[0]["confidence"]);self.assertEqual(len(ocr_regions(d)),0);self.assertEqual(len(ocr_regions(d,True)),1)

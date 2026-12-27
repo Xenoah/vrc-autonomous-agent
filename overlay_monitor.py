@@ -3,6 +3,8 @@ No hooks, injection, input or desktop-wide capture. Exact game HWND only.
 Raw frames stay in memory; overlay hidden unless game is foreground.
 """
 import argparse,threading,time,json,ctypes
+from collections import deque
+from overlay_layout import label as display_label,header as display_header,label_position
 from pathlib import Path
 import numpy as np,cv2
 from PIL import Image
@@ -40,24 +42,32 @@ def pose_estimate(a,b):
         return {"translation_unit":np.round(-R.T@t,4).tolist(),"rotation_matrix":np.round(R.T,5).tolist(),"points":d["point_count"],"quality_px":d["median_reprojection_px"],"metric":False,"fov_assumed":90}
     except (ValueError,cv2.error):return None
 class Observer:
-    def __init__(self,hwnd,semantic=False,atlas=None,sign_registry=None):
-        self.hwnd=hwnd;self.lock=threading.Lock();self.latest={"state":"WAIT","points":[]};self.prev=None;self.key=None;self.last=0;self.last_pose=0;self.rate=5;self.recovery=Recovery();self.count=0;self.last_write=0;self.closed=False;self.semantic=SemanticWorker(infer=lambda rgb:__import__("semantic_perception").inspect(rgb,verified_sign=sign_registry.verify if sign_registry else None,exclude_hud=True)) if semantic else None;self.revision=0;self.size=None;self.stable=0;self.atlas=atlas;self.last_atlas=0;self.atlas_state="WAIT" if atlas else "OFF";self.audit_active=False;self.audit_count=0;self.audit_leaks=0;self.audit_ui={};self.audit_times=[];self.sign_registry=sign_registry;self.sign_boxes=[];self.sign_ref=None;self.sign_rev=-1;self.last_sign=0;self.last_fallback=0
+    def __init__(self,hwnd,semantic=False,atlas=None,sign_registry=None,fast_detector=False):
+        self.hwnd=hwnd;self.lock=threading.Lock();self.latest={"state":"WAIT","points":[]};self.prev=None;self.key=None;self.last=0;self.last_pose=0;self.rate=15;self.next_due=0.;self.recovery=Recovery();self.count=0;self.last_write=0;self.closed=False;self.semantic=SemanticWorker(infer=lambda rgb:__import__("semantic_perception").inspect(rgb,verified_sign=sign_registry.verify if sign_registry else None,exclude_hud=True,include_masks=True)) if semantic else None;self.revision=0;self.size=None;self.stable=0;self.atlas=atlas;self.last_atlas=0;self.atlas_state="WAIT" if atlas else "OFF";self.audit_active=False;self.audit_count=0;self.audit_leaks=0;self.audit_ui={};self.audit_times=[];self.sign_registry=sign_registry;self.sign_boxes=[];self.sign_ref=None;self.sign_rev=-1;self.last_sign=0;self.last_fallback=0;self.sample_times=deque(maxlen=30);self.ewma_ms=15.;self.fast=None;self.landmark_worker=None;self.atlas_worker=None
+        from perception_workers import LandmarkWorker,AtlasWorker
+        if sign_registry:self.landmark_worker=LandmarkWorker(sign_registry)
+        if atlas:self.atlas_worker=AtlasWorker(atlas)
+        if fast_detector:
+            from fast_detector import FastDetector,FastWorker
+            self.fast=FastWorker(FastDetector())
     def process(self,frame):
         now=time.monotonic()
-        if now-self.last<1/self.rate:return
+        if now+.002<self.next_due:return
+        self.next_due=max(now-1/self.rate,self.next_due)+1/self.rate if self.next_due else now+1/self.rate
+        if self.next_due<now:self.next_due=now+1/self.rate
         self.last=now;t0=time.perf_counter()
         rgb=frame.frame_buffer[:,:,:3][:,:,::-1].copy()
         if self.audit_active:
             self.audit_count+=1
             self.audit_leaks+=int(audit_marker_present(rgb))
-        a=np.asarray(Image.fromarray(rgb).convert("L").resize((320,240),Image.Resampling.BILINEAR),dtype=np.float32)/255
+        a=cv2.resize(cv2.cvtColor(rgb,cv2.COLOR_RGB2GRAY),(320,240),interpolation=cv2.INTER_AREA).astype(np.float32)/255
         size=(rgb.shape[1],rgb.shape[0])
         if size!=self.size:self.revision+=1;self.size=size;self.prev=None;self.key=None;self.stable=0
         pts=features(a) if a.std()>.025 else []
         f=step_flow(self.prev,a) if self.prev is not None and len(pts)>=20 else None
         valid=len(pts)>=20 and (self.prev is None or f is not None)
         motion=bool(f and(abs(f[0])>.8 or abs(f[1])>.8))
-        self.rate=15 if motion else 5
+        self.rate=(30 if self.ewma_ms<22 else 15) if motion else 15
         self.stable=self.stable+1 if valid and not motion else 0
         boxes=[];semantic_state="disabled"
         if self.semantic:
@@ -65,37 +75,26 @@ class Observer:
             boxes,semantic_state=self.semantic.current(a,self.revision)
             if not valid or (motion and semantic_state!="tracked_hint"):boxes=[];semantic_state="moving" if valid else "lost"
 
-        # Independently detect teacher-approved sign landmarks, not arbitrary ads.
-        known=[]
-        if self.sign_registry and valid:
-            if now-self.last_sign>=.7:
-                self.last_sign=now
-                try:
-                    self.sign_boxes=self.sign_registry.detect(Image.fromarray(rgb))
-                    if not self.sign_boxes and now-self.last_fallback>=2:
-                        self.last_fallback=now;self.sign_boxes=self.sign_registry.detect(Image.fromarray(rgb),budget=4000)
-                    self.sign_ref=a.copy();self.sign_rev=self.revision
-                except (ValueError,cv2.error):self.sign_boxes=[];self.sign_ref=None
-            if self.sign_ref is not None and self.sign_rev==self.revision and now-self.last_sign<=1.2:
-                if float(np.mean(np.abs(a-self.sign_ref)))<=.025 and not motion:known=self.sign_boxes
-                else:
-                    from semantic_perception import track_boxes
-                    known=track_boxes(self.sign_ref,a,self.sign_boxes)
+        # Advertisement classifications stay as ephemeral exclusion masks; never draw/read them.
+        from semantic_perception import overlap
+        ad_masks=[b["box"] for b in boxes if b.get("kind")=="advertisement"]
+        boxes=[b for b in boxes if b.get("kind")!="advertisement"]
+        fast_ms=None
+        if self.fast and valid:
+            self.fast.submit(rgb,a,self.revision);fast_boxes,fast_ms=self.fast.current(a,self.revision)
+            for b in fast_boxes:
+                if any(overlap(b["box"],mask) for mask in ad_masks):continue
+                boxes=[x for x in boxes if not(x["kind"]==b["kind"] and overlap(x["box"],b["box"]))]
+                boxes.append(b)
+        # CPU detection, mapping and semantics are latest-only async; WGC never waits.
+        known=[];sign_ms=None;atlas_ms=None
+        if self.landmark_worker and valid:
+            self.landmark_worker.submit(rgb,a,self.count,self.revision);known,sign_ms=self.landmark_worker.current(a,self.revision)
         if known:
-            from semantic_perception import overlap
-            boxes=[b for b in boxes if not (b["kind"]=="navigation_sign" and any(overlap(b["box"],k["box"]) for k in known))]+known
+            boxes=[b for b in boxes if not any(overlap(b["box"],k["box"]) and b["kind"] not in ("avatar","unknown") for k in known)]+known
         state=self.recovery.update(now,valid=valid,world_loading=a.std()<=.025)
-        if self.atlas:
-            if not valid or state["state"]!="TRACK":
-                self.atlas_state=self.atlas.confirm({"state":"unknown"},now,self.revision)
-            elif now-self.last_atlas>=.5:
-                self.last_atlas=now
-                try:
-                    from sparse_world_map import SparseMap
-                    p,d=SparseMap(self.atlas.world).features(a)
-                    self.atlas_state=self.atlas.confirm(self.atlas.locate(p,d),now,self.revision)
-                except (ValueError,cv2.error):self.atlas_state=self.atlas.confirm({"state":"unknown"},now,self.revision)
-
+        if self.atlas_worker:
+            self.atlas_state,atlas_ms=self.atlas_worker.update(a,valid and state["state"]=="TRACK",self.count,self.revision,now)
         pose=None
         if valid and motion and self.key is not None and now-self.last_pose>=.8:
             self.last_pose=now;pose=pose_estimate(self.key,a)
@@ -103,9 +102,12 @@ class Observer:
         elif self.key is None or not valid:self.key=a.copy() if valid else None
         if valid:self.prev=a
         else:self.prev=None
+        self.sample_times.append(now)
+        actual_fps=(len(self.sample_times)-1)/max(.001,self.sample_times[-1]-self.sample_times[0]) if len(self.sample_times)>1 else 0.
+        elapsed=(time.perf_counter()-t0)*1000;self.ewma_ms=.85*self.ewma_ms+.15*elapsed
         data={"state":state["state"],"points":pts,"count":len(pts),"flow_px":list(f[:2]) if f else None,
-            "track_inliers":f[2] if f else 0,"sample_fps":self.rate,"pose":pose,"metric":False,"captured_window_only":True,
-            "processing_ms":round((time.perf_counter()-t0)*1000,3),"updated":time.time(),"frame_id":self.count,"viewport_revision":self.revision,"viewport":list(self.size),"detections":boxes,"semantic_state":semantic_state,"atlas_state":self.atlas_state,"known_sign_count":len(known),"audit_samples":self.audit_count,"audit_marker_leaks":self.audit_leaks}
+            "track_inliers":f[2] if f else 0,"sample_fps":self.rate,"actual_fps":round(actual_fps,2),"ocr_enabled":bool(self.sign_registry and self.sign_registry.rows),"fast_ms":fast_ms,"sign_ms":sign_ms,"atlas_ms":atlas_ms,"pose":pose,"metric":False,"captured_window_only":True,
+            "processing_ms":round(elapsed,3),"updated":time.time(),"frame_id":self.count,"viewport_revision":self.revision,"viewport":list(self.size),"detections":boxes,"semantic_state":semantic_state,"atlas_state":self.atlas_state,"known_sign_count":sum(k.get("kind")=="navigation_sign" for k in known),"known_object_count":sum(k.get("kind")!="navigation_sign" for k in known),"audit_samples":self.audit_count,"audit_marker_leaks":self.audit_leaks}
         if now-self.last_write>=.5:
             ROOT.mkdir(exist_ok=True)
             tmp=STATUS.with_suffix(".tmp")
@@ -115,7 +117,7 @@ class Observer:
         self.count+=1
     def start(self):
         from windows_capture import WindowsCapture
-        cap=WindowsCapture(window_hwnd=self.hwnd,cursor_capture=False,draw_border=True,secondary_window=False,minimum_update_interval=66)
+        cap=WindowsCapture(window_hwnd=self.hwnd,cursor_capture=False,draw_border=True,secondary_window=False,minimum_update_interval=33)
         @cap.event
         def on_frame_arrived(frame,control):
             if STOP.exists():self.closed=True;control.stop();return
@@ -139,42 +141,56 @@ def overlay(hwnd,observer,audit=False):
     dwm=ctypes.windll.dwmapi
     mapped=False
     last_geometry=None
+    displayed_frame=None
+    cached_fonts=None
     def tick():
-        nonlocal mapped,last_geometry
+        nonlocal mapped,last_geometry,displayed_frame,cached_fonts
         if observer.closed or STOP.exists():root.destroy();return
         if u.GetForegroundWindow()!=hwnd or not u.GetWindowRect(hwnd,ctypes.byref(rect)) or u.IsIconic(hwnd):
-            root.withdraw();mapped=False;observer.audit_active=False
+            root.withdraw();mapped=False;observer.audit_active=False;displayed_frame=None
         else:
             # WGC uses visible compositor bounds; fall back only when dimensions agree.
             if dwm.DwmGetWindowAttribute(hwnd,9,ctypes.byref(bounds),ctypes.sizeof(bounds))==0:rect.left,rect.top,rect.right,rect.bottom=bounds.left,bounds.top,bounds.right,bounds.bottom
             w=rect.right-rect.left;h=rect.bottom-rect.top
             geometry=(w,h,rect.left,rect.top)
-            if geometry!=last_geometry:
+            geometry_changed=geometry!=last_geometry or not mapped
+            if geometry_changed:
                 root.geometry(f"{w}x{h}+{rect.left}+{rect.top}");last_geometry=geometry
-            if not mapped:
-                root.deiconify();mapped=True
-            root.update_idletasks()
-            # Show only without activating. No mouse/key handling is attached.
-            u.SetWindowPos(ow,-1,rect.left,rect.top,w,h,0x0010|0x0040)
+                if not mapped:root.deiconify();mapped=True
+                root.update_idletasks()
+                u.SetWindowPos(ow,-1,rect.left,rect.top,w,h,0x0010|0x0040)
+                import tkinter.font as tkfont
+                cached_fonts=(tkfont.Font(family="Meiryo",size=max(11,int(h*.018)),weight="bold"),tkfont.Font(family="Consolas",size=max(10,int(h*.014))))
             with observer.lock:d=observer.latest.copy()
+            fid=d.get("frame_id")
+            if not audit and displayed_frame==fid and time.time()-d.get("updated",0)<=1.0:
+                root.after(33,tick);return
+            displayed_frame=fid
             canvas.delete("all");observer.audit_active=False
             vw,vh=d.get("viewport",(0,0))
             if not vw or not vh or abs((w/max(1,h))/(vw/vh)-1)>.035:
-                canvas.create_text(16,20,text="VIEWPORT CHANGED / WAIT",anchor="w",fill="#ffbc72");root.after(200,tick);return
+                canvas.create_text(16,20,text="VIEWPORT CHANGED / WAIT",anchor="w",fill="#ffbc72");root.after(100,tick);return
             if time.time()-d.get("updated",0)>1.0:
-                canvas.create_text(16,20,text="STALE / WAIT",anchor="w",fill="#ffbc72");root.after(200,tick);return
-            colors={"avatar":"#70f1dc","obstacle":"#ff8b72","navigation_sign":"#f6cf78","unknown":"#aaaaaa"}
+                canvas.create_text(16,20,text="STALE / WAIT",anchor="w",fill="#ffbc72");root.after(100,tick);return
+            font,smallfont=cached_fonts
             for item in d.get("detections",[]):
-                x,y,X,Y=item["box"];kind=item["kind"];color=colors.get(kind,"#aaaaaa")
-                canvas.create_rectangle(x*w,y*h,X*w,Y*h,outline=color,width=2,dash=(4,3) if kind=="unknown" else ())
-                label=("KNOWN SIGN" if item.get("source")=="teacher_registry" else kind.upper())+(" "+str(round(item["confidence"]*100))+"%" if item.get("confidence") is not None else " ORB" if item.get("source")=="teacher_registry" else " AI?")+" ("+("tracked" if item.get("tracked") else "hint")+")"
-                if item.get("cues"):label+=" / "+", ".join(item["cues"])
-                canvas.create_text(x*w+3,max(10,y*h-11),text=label,anchor="w",fill=color,font=("Consolas",11,"bold"))
-
+                spec=display_label(item)
+                if spec is None:continue
+                text,color=spec;x,y,X,Y=item["box"];x*=w;y*=h;X*=w;Y*=h
+                canvas.create_rectangle(x,y,X,Y,outline=color,width=max(2,int(h*.004)),dash=(5,3) if item.get("kind")=="unknown" else ())
+                tw=font.measure(text);th=font.metrics("linespace");lx,ly=label_position(x,y,X,Y,w,h,tw,th)
+                canvas.create_rectangle(lx,ly,lx+tw+10,ly+th+6,fill=color,outline=color)
+                canvas.create_text(lx+5,ly+2,text=text,anchor="nw",fill="#081018",font=font)
             for x,y in d.get("points",[]):
-                cx=x*w;cy=y*h;canvas.create_oval(cx-2,cy-2,cx+2,cy+2,outline="#70f1dc",width=1)
-            label=f"{d.get('state','WAIT')} | MAP {d.get('atlas_state','OFF')} | SEM {d.get('semantic_state','disabled')} | KP {d.get('count',0)} | {d.get('processing_ms',0)} ms | {d.get('sample_fps',0)} Hz"
-            canvas.create_text(16,h-28,text=label,anchor="w",fill="#70f1dc",font=("Consolas",12,"bold"))
+                cx=x*w;cy=y*h;canvas.create_oval(cx-1.5,cy-1.5,cx+1.5,cy+1.5,outline="#70f1dc",width=1)
+            head=display_header(d.get("actual_fps",0),d.get("ocr_enabled",False),d.get("semantic_state"),d.get("atlas_state","OFF"))
+            tw=font.measure(head);th=font.metrics("linespace")
+            canvas.create_rectangle(12,36,min(w-4,tw+38),th+54,fill="#111827",outline="#111827")
+            canvas.create_oval(22,46,32,56,fill="#00e5ff",outline="")
+            canvas.create_text(40,40,text=head,anchor="nw",fill="#ffffff",font=font)
+            status=f"{d.get('state','WAIT')} | SEM {d.get('semantic_state','disabled')} | KP {d.get('count',0)} | {d.get('processing_ms',0)} ms | FAST {d.get('fast_ms') or 'OFF'} ms"
+            canvas.create_rectangle(12,h-31,min(w-4,smallfont.measure(status)+26),h-8,fill="#111827",outline="")
+            canvas.create_text(18,h-28,text=status,anchor="nw",fill="#70f1dc",font=smallfont)
             if audit:
                 for x,y,X,Y,color in audit_tiles(w,h):
                     c="#%02x%02x%02x"%color;canvas.create_rectangle(x,y,X,Y,fill=c,outline=c,width=0)
@@ -189,10 +205,10 @@ def overlay(hwnd,observer,audit=False):
                 observer.audit_active=bool(shown and foreground)
             pose=d.get("pose")
             if pose:canvas.create_text(16,h-50,text="REL T "+str(pose["translation_unit"])+" (not m)",anchor="w",fill="#f6cf78",font=("Consolas",11))
-        root.after(200,tick)
-    root.after(200,tick);root.mainloop()
+        root.after(33,tick)
+    root.after(100,tick);root.mainloop()
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--seconds",type=int,default=6);p.add_argument("--overlay",action="store_true");p.add_argument("--audit-isolation",action="store_true",help="temporary visual checker test");p.add_argument("--semantic",action="store_true",help="Use only an already-running local VLM; no startup");p.add_argument("--atlas-world",help="Explicit exact private world key; no cross-world lookup");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--seconds",type=int,default=6);p.add_argument("--overlay",action="store_true");p.add_argument("--audit-isolation",action="store_true",help="temporary visual checker test");p.add_argument("--fast-detector",action="store_true",help="Optional local CPU detector");p.add_argument("--semantic",action="store_true",help="Use only an already-running local VLM; no startup");p.add_argument("--atlas-world",help="Explicit exact private world key; no cross-world lookup");a=p.parse_args()
     if not 1<=a.seconds<=300:raise ValueError("bounded observation")
     if STOP.exists():raise RuntimeError("stop flag set; remove it explicitly to resume")
     atlas=None;sign_registry=None
@@ -202,7 +218,7 @@ if __name__=="__main__":
         if atlas is None:raise ValueError("no recorded map for exact world key")
         from sign_registry import SignRegistry
         sign_registry=SignRegistry(a.atlas_world)
-    hwnd,_=window();o=Observer(hwnd,semantic=a.semantic,atlas=atlas,sign_registry=sign_registry);cap,ctrl=o.start()
+    hwnd,_=window();o=Observer(hwnd,semantic=a.semantic,atlas=atlas,sign_registry=sign_registry,fast_detector=a.fast_detector);cap,ctrl=o.start()
     try:
         if a.overlay:
             timer=threading.Timer(a.seconds,lambda:setattr(o,"closed",True));timer.daemon=True;timer.start();overlay(hwnd,o,audit=a.audit_isolation)

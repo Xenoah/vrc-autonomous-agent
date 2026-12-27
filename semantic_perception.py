@@ -6,7 +6,7 @@ import cv2
 from PIL import Image
 from core import Brain,local_request,json_obj
 ROOT=Path(__file__).resolve().parent
-KINDS={"avatar","obstacle","navigation_sign","advertisement","unknown"}
+KINDS={"avatar","obstacle","navigation_sign","advertisement","vending_machine","door","bench","object","unknown"}
 # Never store OCR prose or names; output a small, explicit navigation vocabulary.
 SIGN_PATTERNS={
  "exit":r"(?:EXIT|WAY OUT|\u51fa\u53e3)",
@@ -33,6 +33,20 @@ def cue(lines):
         for kind,pattern in SIGN_PATTERNS.items():
             if re.fullmatch(pattern,line,re.I) and kind not in found:found.append(kind)
     return found
+def navigation_label(lines):
+    """Visible wayfinding text only; no commercial prose, usernames or URLs."""
+    clean=[]
+    for x in lines:
+        if not isinstance(x,str) or len(x)>80:continue
+        x=unicodedata.normalize("NFKC",x).strip().upper()
+        x=re.sub(r"(?<=[\u3040-\u30ff\u3400-\u9fff])\s+(?=[\u3040-\u30ff\u3400-\u9fff])","",x)
+        clean.append(x)
+    if any(AD.search(x) for x in clean):return None
+    for x in clean:
+        # Directional prefixes and sign-specific suffixes. Never arbitrary text.
+        if re.fullmatch(r"(?:[\u4e00-\u9fff\u3040-\u30ff]{1,8}(?:\u53e3|\u99c5|\u5c71\u9802|\u6848\u5185\u56f3)|\u51fa\u53e3|\u5165\u53e3|\u5371\u967a|\u6ce8\u610f|\u73fe\u5728\u5730|EXIT|ENTRANCE|MAP|SUMMIT|CAMP(?: [0-9]{1,2})?|GATE [A-Z0-9]{1,3}|PLATFORM [0-9]{1,2})(?:\s*[\u2190\u2191\u2192\u2193])?",x):
+            return x[:24]
+    return None
 def boxes(raw):
     out=[]
     entries=raw.get("detections",[])
@@ -110,15 +124,15 @@ def hud_candidate(box):
         overlap=max(0,min(X,A)-max(x,a))*max(0,min(Y,B)-max(y,b))
         if overlap>area*.25 or a<=(x+X)/2<=A and b<=(y+Y)/2<=B:return True
     return False
-def inspect(rgb,brain=None,ocr=native_ocr,language="ja",verified_sign=None,exclude_hud=False):
+def inspect(rgb,brain=None,ocr=native_ocr,language="ja",verified_sign=None,exclude_hud=False,include_masks=False):
     # The caller chooses the exact game window; no network beyond the existing loopback VLM.
     im=Image.fromarray(rgb).convert("RGB");im.thumbnail((640,480))
     small=mask_hud(im) if exclude_hud else im.copy();small.thumbnail((320,240));buf=io.BytesIO();small.save(buf,format="JPEG",quality=80)
     if brain is None:
         local_request(23866,"/health",timeout=.5,cap=4096)
         brain=Brain()
-    prompt=("Locate only clear objects in the game image. Return MINIFIED JSON with four keys: "
-       "avatar, obstacle, navigation_sign, advertisement. Each value is an integer bounding box "
+    prompt=("Locate only clear objects in the game image. Return MINIFIED JSON with five keys: "
+       "avatar, obstacle, navigation_sign, vending_machine, advertisement. Each value is an integer bounding box "
        "[left,top,right,bottom] on the 0..1000 coordinate system, or [] if absent. "
        "Never identify a person or transcribe text. No prose, markdown or extra keys.")
     data="data:image/jpeg;base64,"+base64.b64encode(buf.getvalue()).decode("ascii")
@@ -130,10 +144,13 @@ def inspect(rgb,brain=None,ocr=native_ocr,language="ja",verified_sign=None,exclu
         crop=im.crop((int(x*w),int(y*h),int(X*w),int(Y*h)))
         if d.get("source")=="vlm_hint":
             if verified_sign is None or not verified_sign(crop):continue
-        try:d["cues"]=cue(ocr(crop,language))
+        try:
+            lines=ocr(crop,language);d["cues"]=cue(lines)
+            label=navigation_label(lines)
+            if label:d["ocr_label"]=label
         except Exception:d["cues"]=[]
     # Ads never leave the recognition worker; unknown detections stay visibly uncertain.
-    return [d for d in det if d["kind"]!="advertisement"]
+    return [d for d in det if d["kind"]!="advertisement"] if not include_masks else det
 def track_boxes(ref,cur,detections):
     """Short-term 2D visual track; no identity, metric position or collision claim."""
     if ref.shape!=cur.shape or ref.ndim!=2:return []
