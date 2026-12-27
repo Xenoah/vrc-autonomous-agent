@@ -25,6 +25,11 @@ class TestReplay(unittest.TestCase):
             if p==look_packet(-.25):raise OSError("test")
         with self.assertRaises(OSError):look_once(send,"left",lambda _:None)
         self.assertEqual(sent[-5:],[look_packet(0.)]*5)
+    def test_digital_look(self):
+        out=[]
+        digital_look_once(out.append,"left",lambda _:None)
+        self.assertEqual([struct.unpack(">i",b[-4:])[0] for b in out],[0,0,0,1,0,0,0,0,0])
+        self.assertTrue(all(b.startswith(b"/input/LookLeft") for b in out))
     def test_roles(self):
         self.assertEqual(classify_role([" LAUNCH PAD "]),"quick_menu")
         self.assertEqual(classify_role(["世界","unknown"]), "unknown")

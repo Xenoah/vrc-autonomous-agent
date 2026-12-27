@@ -38,7 +38,7 @@ def evidence_list():
         except (FileNotFoundError,PermissionError,ValueError):pass
     return evidence
 def snapshot():
-    return {"version":"0.6.1","live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
+    return {"version":"0.7.0","live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
 def document(data):
     t=(ROOT/"dashboard.html").read_text(encoding="utf-8-sig")
     # JSON is data, not executable source; escape HTML tag delimiters.

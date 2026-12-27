@@ -1,6 +1,5 @@
 {
-  "source": "tool_live_skydive_supervised",
-  "auto_capture": false,
+  "source": "tool_live",
   "results": [
     {
       "source": "tool_live",
@@ -29,6 +28,490 @@
       "live_motion": false,
       "input_sent": true,
       "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "skydive_supervised",
+      "time": "2026-12-27T02:12:36.765287-08:00",
+      "action": "osc_look_right",
+      "before": "gameplay",
+      "predicted": "look_right",
+      "actual": "unknown",
+      "grade": "unverified",
+      "capture_before_after": false,
+      "live_motion": false,
+      "view_rotation": true,
+      "input_sent": true,
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "skydive_supervised",
+      "time": "2026-12-27T02:13:54.283635-08:00",
+      "action": "osc_look_button_left",
+      "before": "gameplay",
+      "predicted": "look_left",
+      "actual": "look_left",
+      "grade": "matched",
+      "capture_before_after": false,
+      "live_motion": false,
+      "view_rotation": true,
+      "input_sent": true,
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "skydive_supervised",
+      "time": "2026-12-27T02:15:16.623482-08:00",
+      "action": "osc_look_button_right",
+      "before": "gameplay",
+      "predicted": "look_right",
+      "actual": "look_right",
+      "grade": "matched",
+      "capture_before_after": false,
+      "live_motion": false,
+      "view_rotation": true,
+      "input_sent": true,
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "skydive_supervised",
+      "time": "2026-12-27T02:16:19.293876-08:00",
+      "action": "osc_quick_menu_toggle",
+      "before": "gameplay",
+      "predicted": "quick_menu",
+      "actual": "quick_menu",
+      "grade": "matched",
+      "capture_before_after": false,
+      "live_motion": false,
+      "input_sent": true,
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "quick_menu",
+      "predicted": "gameplay",
+      "actual": "gameplay",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.00027,
+        "menu_distance": 0.28298,
+        "separation": 0.28314,
+        "margin": 0.28271
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "gameplay",
+      "predicted": "quick_menu",
+      "actual": "quick_menu",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.28178,
+        "menu_distance": 6e-05,
+        "separation": 0.28314,
+        "margin": 0.28173
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "quick_menu",
+      "predicted": "gameplay",
+      "actual": "gameplay",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.00029,
+        "menu_distance": 0.28306,
+        "separation": 0.28314,
+        "margin": 0.28276
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "gameplay",
+      "predicted": "quick_menu",
+      "actual": "quick_menu",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.28176,
+        "menu_distance": 6e-05,
+        "separation": 0.28314,
+        "margin": 0.28171
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "quick_menu",
+      "predicted": "gameplay",
+      "actual": "gameplay",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.00029,
+        "menu_distance": 0.28298,
+        "separation": 0.28314,
+        "margin": 0.28269
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "gameplay",
+      "predicted": "quick_menu",
+      "actual": "quick_menu",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.28178,
+        "menu_distance": 4e-05,
+        "separation": 0.28314,
+        "margin": 0.28175
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "quick_menu",
+      "predicted": "gameplay",
+      "actual": "gameplay",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.00029,
+        "menu_distance": 0.28318,
+        "separation": 0.28314,
+        "margin": 0.28288
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "gameplay",
+      "predicted": "quick_menu",
+      "actual": "quick_menu",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.28178,
+        "menu_distance": 8e-05,
+        "separation": 0.28314,
+        "margin": 0.28171
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "quick_menu",
+      "predicted": "gameplay",
+      "actual": "gameplay",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.00029,
+        "menu_distance": 0.283,
+        "separation": 0.28314,
+        "margin": 0.28271
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "gameplay",
+      "predicted": "quick_menu",
+      "actual": "quick_menu",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.28176,
+        "menu_distance": 6e-05,
+        "separation": 0.28314,
+        "margin": 0.28171
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_calibrated_visual",
+      "action": "osc_quick_menu_toggle",
+      "before": "quick_menu",
+      "predicted": "gameplay",
+      "actual": "gameplay",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "input_sent": true,
+      "scores": {
+        "game_distance": 0.00122,
+        "menu_distance": 0.28257,
+        "separation": 0.28314,
+        "margin": 0.28135
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_feature_flow",
+      "action": "osc_look_button_left",
+      "before": "gameplay",
+      "predicted": "look_left",
+      "actual": "look_left",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "view_rotation": true,
+      "input_sent": true,
+      "scores": {
+        "direction": "look_left",
+        "dx_px": 120.807,
+        "dy_px": -1.391,
+        "inliers": 48,
+        "inlier_fraction": 0.96,
+        "horizontal_consensus": 1.0
+      },
+      "stop": {
+        "direction": "stationary",
+        "dx_px": 0.0,
+        "dy_px": 0.0,
+        "inliers": 159,
+        "inlier_fraction": 1.0,
+        "horizontal_consensus": 1.0
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_feature_flow",
+      "action": "osc_look_button_right",
+      "before": "gameplay",
+      "predicted": "look_right",
+      "actual": "look_right",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "view_rotation": true,
+      "input_sent": true,
+      "scores": {
+        "direction": "look_right",
+        "dx_px": -118.08,
+        "dy_px": 1.728,
+        "inliers": 43,
+        "inlier_fraction": 0.935,
+        "horizontal_consensus": 1.0
+      },
+      "stop": {
+        "direction": "stationary",
+        "dx_px": 0.0,
+        "dy_px": 0.0,
+        "inliers": 160,
+        "inlier_fraction": 1.0,
+        "horizontal_consensus": 0.994
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_feature_flow",
+      "action": "osc_look_button_left",
+      "before": "gameplay",
+      "predicted": "look_left",
+      "actual": "look_left",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "view_rotation": true,
+      "input_sent": true,
+      "scores": {
+        "direction": "look_left",
+        "dx_px": 120.0,
+        "dy_px": -1.4,
+        "inliers": 57,
+        "inlier_fraction": 0.934,
+        "horizontal_consensus": 1.0
+      },
+      "stop": {
+        "direction": "stationary",
+        "dx_px": 0.0,
+        "dy_px": 0.0,
+        "inliers": 158,
+        "inlier_fraction": 1.0,
+        "horizontal_consensus": 1.0
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_feature_flow",
+      "action": "osc_look_button_right",
+      "before": "gameplay",
+      "predicted": "look_right",
+      "actual": "look_right",
+      "grade": "matched",
+      "capture_before_after": true,
+      "live_motion": false,
+      "view_rotation": true,
+      "input_sent": true,
+      "scores": {
+        "direction": "look_right",
+        "dx_px": -117.89,
+        "dy_px": 1.995,
+        "inliers": 50,
+        "inlier_fraction": 0.943,
+        "horizontal_consensus": 1.0
+      },
+      "stop": {
+        "direction": "stationary",
+        "dx_px": 0.0,
+        "dy_px": 0.0,
+        "inliers": 157,
+        "inlier_fraction": 1.0,
+        "horizontal_consensus": 1.0
+      },
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_feature_relocalization",
+      "action": "map_look_left",
+      "before": "landmark_match",
+      "predicted": "landmark_match",
+      "actual": "landmark_match",
+      "grade": "matched",
+      "input_sent": true,
+      "capture_before_after": true,
+      "live_motion": false,
+      "view_rotation": true,
+      "scores": {
+        "direction": "look_left",
+        "dx_px": 118.0,
+        "dy_px": -1.84,
+        "inliers": 50,
+        "inlier_fraction": 0.943,
+        "horizontal_consensus": 1.0
+      },
+      "stop": {
+        "direction": "stationary",
+        "dx_px": 0.0,
+        "dy_px": 0.0,
+        "inliers": 159,
+        "inlier_fraction": 1.0,
+        "horizontal_consensus": 1.0
+      },
+      "landmark_inliers": 40,
+      "metric_position": false,
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "wgc_feature_relocalization",
+      "action": "map_look_right",
+      "before": "landmark_match",
+      "predicted": "landmark_match",
+      "actual": "landmark_match",
+      "grade": "matched",
+      "input_sent": true,
+      "capture_before_after": true,
+      "live_motion": false,
+      "view_rotation": true,
+      "scores": {
+        "direction": "look_right",
+        "dx_px": -135.821,
+        "dy_px": 2.986,
+        "inliers": 35,
+        "inlier_fraction": 0.921,
+        "horizontal_consensus": 1.0
+      },
+      "stop": {
+        "direction": "stationary",
+        "dx_px": 0.0,
+        "dy_px": 0.0,
+        "inliers": 156,
+        "inlier_fraction": 1.0,
+        "horizontal_consensus": 1.0
+      },
+      "landmark_inliers": 89,
+      "metric_position": false,
+      "record": "observer_verdict"
     }
-  ]
+  ],
+  "auto_capture_benchmark": {
+    "frames": 8,
+    "resolution": [
+      1026,
+      800
+    ],
+    "fps": 29.78,
+    "first_frame_s": 0.279
+  },
+  "menu_drill": {
+    "attempts": 10,
+    "matched": 10,
+    "elapsed_s": 11.511
+  },
+  "look_drill": {
+    "attempts": 4,
+    "matched": 4,
+    "elapsed_s": 8.327
+  },
+  "sparse_landmark": {
+    "keyframes": 1,
+    "storage_bytes": 6646,
+    "same_view_inliers": [
+      160,
+      159
+    ],
+    "changed_view_inliers": [
+      40,
+      89
+    ],
+    "metric": false
+  }
 }

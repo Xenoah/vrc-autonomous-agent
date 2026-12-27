@@ -66,6 +66,15 @@ def look_once(sender,direction,wait=time.sleep):
         sender(look_packet(0.25 if direction=="right" else -0.25));wait(.22)
     finally:
         for _ in range(5):sender(look_packet(0.0));wait(.04)
+def digital_look_packet(direction,value):
+    if direction not in ("left","right") or type(value)!=int or value not in (0,1):raise ValueError("invalid look button")
+    return osc_string("/input/Look"+direction.capitalize())+osc_string(",i")+struct.pack(">i",value)
+def digital_look_once(sender,direction,wait=time.sleep):
+    for _ in range(3):sender(digital_look_packet(direction,0))
+    try:
+        sender(digital_look_packet(direction,1));wait(.15)
+    finally:
+        for _ in range(5):sender(digital_look_packet(direction,0));wait(.04)
 def window():
     import ctypes
     from ctypes import wintypes
@@ -127,16 +136,16 @@ def supervised_menu(before="gameplay"):
     record["input_sent"]=True
     append(record)
     return record
-def supervised_look(direction):
+def supervised_look(direction,digital=False):
     hwnd,pid=window()
     if not listener_matches(pid):raise RuntimeError("VRChat OSC port 9000 not verified")
     record={"source":"tool_live","observer":"skydive_supervised",
             "id":uuid.uuid4().hex,"time":datetime.datetime.now().astimezone().isoformat(),
-            "action":"osc_look_"+direction,"before":"gameplay",
+            "action":("osc_look_button_" if digital else "osc_look_")+direction,"before":"gameplay",
             "predicted":"look_"+direction,"actual":"unknown","grade":"unverified",
             "capture_before_after":False,"live_motion":False,"view_rotation":True,"input_sent":False}
     with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
-        look_once(lambda p:sock.sendto(p,("127.0.0.1",9000)),direction)
+        (digital_look_once if digital else look_once)(lambda p:sock.sendto(p,("127.0.0.1",9000)),direction)
     record["input_sent"]=True
     append(record)
     return record
@@ -159,7 +168,7 @@ def main():
     r=cmd.add_parser("probe-menu");r.add_argument("--private-solo",action="store_true");r.add_argument("--owner-present",action="store_true");r.add_argument("--gameplay-visible",action="store_true");r.add_argument("--quick-menu-visible",action="store_true")
     r.add_argument("--skydive-observer",action="store_true",help="Human supervised menu probe only; not automatic visual verification")
     v=cmd.add_parser("supervised-result");v.add_argument("--id",required=True);v.add_argument("--observed",required=True,choices=("quick_menu","gameplay","look_left","look_right","unknown"))
-    l=cmd.add_parser("probe-look");l.add_argument("--direction",required=True,choices=("left","right"));l.add_argument("--private-solo",action="store_true");l.add_argument("--owner-present",action="store_true");l.add_argument("--gameplay-visible",action="store_true")
+    l=cmd.add_parser("probe-look");l.add_argument("--direction",required=True,choices=("left","right"));l.add_argument("--digital",action="store_true");l.add_argument("--private-solo",action="store_true");l.add_argument("--owner-present",action="store_true");l.add_argument("--gameplay-visible",action="store_true")
     a=p.parse_args()
     if a.command=="teach":
         d={"source":"skydive_teacher","action":a.action,"predicted":a.predicted,"actual":a.observed,"grade":grade(a.predicted,a.observed,True,"skydive_teacher"),"time":datetime.datetime.now().astimezone().isoformat()};append(d)
@@ -167,7 +176,7 @@ def main():
         hwnd,pid=window();a=snap(hwnd);d={"capture_ok":True,"osc_listener":listener_matches(pid),"descriptor_shape":list(a.shape),"input_sent":False}
     elif a.command=="probe-look":
         if not (a.private_solo and a.owner_present and a.gameplay_visible):p.error("Fresh supervised gameplay required")
-        d=supervised_look(a.direction)
+        d=supervised_look(a.direction,a.digital)
     elif a.command=="supervised-result":
         d=supervised_result(a.id,a.observed)
     else:
