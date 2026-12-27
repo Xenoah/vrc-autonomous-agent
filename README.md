@@ -52,3 +52,8 @@ CLI: python -B -X utf8 basic_training.py --train （学習を再実施） / --qu
 - 公式: https://docs.vrchat.com/docs/osc-as-input-controller ; https://docs.vrchat.com/docs/osc-avatar-parameters ; https://docs.vrchat.com/docs/osc-overview
 - academy.py/test_academy.py は仮想受信機と偽transportのみ。実機入力なし、モデル重み更新なし。タグと差分コミットを保持。SQLite・実行データ・依存物は追跡しない。
 
+
+## v0.5 非LLM制御・ブラウザモニター
+- classical_agent.py: 有限状態機械 + Q学習手順 + A*。観察鮮度、孤立インスタンス、課金/未知UI、世界とinstance照合、別所有アバター、距離/中立復帰の安全ゲートを独立評価。行動は提案のみ。
+- Start-Dashboard.cmd または `python -B -X utf8 dashboard.py` で http://127.0.0.1:8765/ 。閲覧専用、ループバックのみ、マイク・キャプチャ・OSC操作を開始しない。学習進捗・シナリオ経路・Q値・匿名化された実機観察を表示。
+- `python -B -X utf8 dashboard.py --snapshot` で単一HTMLを生成。実機入力/LLM未接続、模擬ケースのみ。スナップショットはローカル閲覧/配布用。

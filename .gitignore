@@ -12,3 +12,4 @@ patch_*.py
 *.wav
 *.png
 training-runs/
+dashboard-snapshot.html
