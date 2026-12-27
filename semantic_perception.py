@@ -98,10 +98,22 @@ def native_ocr(image,lang="ja"):
             return [line.text for line in r.lines]
         finally:bitmap.close()
     return asyncio.run(run())
-def inspect(rgb,brain=None,ocr=native_ocr,language="ja",verified_sign=None):
+HUD_REGIONS=((0,0,.28,.16),(.68,0,1,.36))
+def mask_hud(im):
+    from PIL import ImageDraw
+    small=im.copy();d=ImageDraw.Draw(small);w,h=small.size
+    for x,y,X,Y in HUD_REGIONS:d.rectangle((int(x*w),int(y*h),int(X*w),int(Y*h)),fill=(24,24,24))
+    return small
+def hud_candidate(box):
+    x,y,X,Y=box;area=(X-x)*(Y-y)
+    for a,b,A,B in HUD_REGIONS:
+        overlap=max(0,min(X,A)-max(x,a))*max(0,min(Y,B)-max(y,b))
+        if overlap>area*.25 or a<=(x+X)/2<=A and b<=(y+Y)/2<=B:return True
+    return False
+def inspect(rgb,brain=None,ocr=native_ocr,language="ja",verified_sign=None,exclude_hud=False):
     # The caller chooses the exact game window; no network beyond the existing loopback VLM.
     im=Image.fromarray(rgb).convert("RGB");im.thumbnail((640,480))
-    small=im.copy();small.thumbnail((320,240));buf=io.BytesIO();small.save(buf,format="JPEG",quality=80)
+    small=mask_hud(im) if exclude_hud else im.copy();small.thumbnail((320,240));buf=io.BytesIO();small.save(buf,format="JPEG",quality=80)
     if brain is None:
         local_request(23866,"/health",timeout=.5,cap=4096)
         brain=Brain()
@@ -112,6 +124,7 @@ def inspect(rgb,brain=None,ocr=native_ocr,language="ja",verified_sign=None):
     data="data:image/jpeg;base64,"+base64.b64encode(buf.getvalue()).decode("ascii")
     raw=brain._chat(23866,[{"role":"user","content":[{"type":"text","text":prompt},{"type":"image_url","image_url":{"url":data}}]}],max_tokens=160,timeout=40)
     det=boxes(json_obj(raw))
+    if exclude_hud:det=[d for d in det if not hud_candidate(d["box"])]
     for d in ocr_regions(det,allow_vlm_candidates=verified_sign is not None):
         x,y,X,Y=d["box"];w,h=im.size
         crop=im.crop((int(x*w),int(y*h),int(X*w),int(Y*h)))
@@ -170,9 +183,16 @@ class SemanticWorker:
         with self.lock:r=self.result;busy=self.busy;err=self.error
         if r is None:return [],"thinking" if busy else "unavailable" if err else "waiting"
         stamp,ref,frame_id,rev,det=r
-        if rev!=revision or mono.shape!=ref.shape or not 0<=now-stamp<=2.5:return [],"stale"
+        age=now-stamp
+        if rev!=revision or mono.shape!=ref.shape or not 0<=age<=10.:return [],"stale"
         delta=float(np.mean(np.abs(mono-ref)))
-        if delta<=.025:return det,"visual_hint"
+        if delta<=.025:
+            h,w=mono.shape;valid=[]
+            for item in det:
+                x,y,X,Y=item["box"];x,y,X,Y=int(x*w),int(y*h),int(X*w),int(Y*h)
+                if X<=x or Y<=y:continue
+                if float(np.mean(np.abs(mono[y:Y,x:X]-ref[y:Y,x:X])))<=.045:valid.append(item)
+            return valid,("visual_hint" if age<=2.5 else "cached_hint") if valid else "stale"
         # A moving view is only allowed a verified geometric track, never stale OCR.
         if delta<.16 and now-stamp<=1.0:
             tracked=track_boxes(ref,mono,det)

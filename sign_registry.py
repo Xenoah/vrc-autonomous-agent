@@ -5,16 +5,17 @@ from PIL import Image
 from visual_atlas import Landmark,quality
 ROOT=Path(__file__).parent/"training-runs"
 def features(image):
-    a=np.asarray(image.convert("L").resize((256,128)),dtype=np.uint8)
+    a=np.asarray(image.convert("L"),dtype=np.uint8)
+    if min(a.shape)<24:return None
     orb=cv2.ORB_create(nfeatures=160,edgeThreshold=6,patchSize=15,fastThreshold=7)
     k,d=orb.detectAndCompute(a,None)
     if d is None or len(k)<16:return None
-    p=np.float32([(x.pt[0]/256,x.pt[1]/128) for x in k]);return Landmark("sign",p,d)
+    p=np.float32([(x.pt[0]/a.shape[1],x.pt[1]/a.shape[0]) for x in k]);return Landmark("sign",p,d)
 class SignRegistry:
     def __init__(self,world,root=ROOT):
         if not world:raise ValueError("exact world key required")
         self.path=Path(root)/("sign-registry-"+hashlib.sha256(world.encode()).hexdigest()[:20]+".npz")
-        self.rows=[]
+        self.rows=[];self.cues=[]
         try:
             with np.load(self.path,allow_pickle=False) as z:
                 count=int(z["count"])
@@ -22,15 +23,16 @@ class SignRegistry:
                 for i in range(count):
                     p=z[f"p{i}"];d=z[f"d{i}"]
                     if p.ndim!=2 or p.shape[1]!=2 or not np.isfinite(p).all() or d.dtype!=np.uint8 or d.shape!=(len(p),32) or not 16<=len(p)<=160:raise ValueError("invalid sign features")
-                    self.rows.append(Landmark(str(i),p,d))
+                    self.rows.append(Landmark(str(i),p,d));self.cues.append(json.loads(str(z[f"c{i}"])) if f"c{i}" in z else [])
         except FileNotFoundError:pass
-    def add(self,image,teacher_verified=False):
+    def add(self,image,teacher_verified=False,cues=()):
         if teacher_verified is not True:raise ValueError("teacher must verify a navigation sign, not ad")
         f=features(image)
         if f is None or len(self.rows)>=32:raise ValueError("insufficient sign texture / registry full")
-        self.rows.append(f);self.path.parent.mkdir(exist_ok=True)
+        from semantic_perception import SIGN_PATTERNS
+        self.rows.append(f);self.cues.append([x for x in cues if x in SIGN_PATTERNS][:5]);self.path.parent.mkdir(exist_ok=True)
         arrays={"count":np.array(len(self.rows))}
-        for i,k in enumerate(self.rows):arrays[f"p{i}"]=k.p;arrays[f"d{i}"]=k.d
+        for i,k in enumerate(self.rows):arrays[f"p{i}"]=k.p;arrays[f"d{i}"]=k.d;arrays[f"c{i}"]=np.array(json.dumps(self.cues[i]))
         tmp=self.path.with_suffix(".tmp.npz");np.savez_compressed(tmp,**arrays);tmp.replace(self.path)
     def verify(self,image):
         f=features(image)
@@ -39,6 +41,37 @@ class SignRegistry:
             q=quality(f,k)
             if q and q["inliers"]>=24 and q["coverage"]>=5 and q["ratio"]>=.8:return True
         return False
+    def detect(self,image,budget=2400):
+        """Locate only teacher-known signs, not arbitrary text or advertisements."""
+        if budget not in (2400,4000):raise ValueError("bounded descriptor budget")
+        if not self.rows:return []
+        a=np.asarray(image.convert("L").resize((640,480)),dtype=np.uint8)
+        orb=cv2.ORB_create(nfeatures=budget,edgeThreshold=6,patchSize=15,fastThreshold=7)
+        k,d=orb.detectAndCompute(a,None)
+        if d is None or len(k)<16:return []
+        pp=np.float32([(x.pt[0]/640,x.pt[1]/480) for x in k]);bf=cv2.BFMatcher(cv2.NORM_HAMMING);out=[]
+        for i,row in enumerate(self.rows):
+            f={v[0].queryIdx:v[0].trainIdx for v in bf.knnMatch(row.d,d,k=2) if len(v)==2 and v[0].distance<.76*v[1].distance}
+            b={v[0].queryIdx:v[0].trainIdx for v in bf.knnMatch(d,row.d,k=2) if len(v)==2 and v[0].distance<.80*v[1].distance}
+            pairs=[(u,v) for u,v in f.items() if b.get(v)==u]
+            if len(pairs)<14:continue
+            x=np.float32([row.p[u] for u,v in pairs]);y=np.float32([pp[v] for u,v in pairs])
+            M,mask=cv2.findHomography(x,y,cv2.RANSAC,.007)
+            if M is None or mask is None:continue
+            m=mask.ravel()!=0
+            if int(m.sum())<14 or m.mean()<.7:continue
+            cells=len({(min(3,int(a*4)),min(2,int(b*3))) for a,b in x[m]})
+            if cells<4:continue
+            proj=cv2.perspectiveTransform(x[m,None,:],M)[:,0,:]
+            err=float(np.median(np.linalg.norm(proj-y[m],axis=1)))
+            if err>.005:continue
+            corners=cv2.perspectiveTransform(np.float32([[[0,0]],[[1,0]],[[1,1]],[[0,1]]]),M)[:,0,:]
+            if not np.isfinite(corners).all() or np.any(corners<0) or np.any(corners>1) or not cv2.isContourConvex(corners):continue
+            area=float(cv2.contourArea(corners))
+            if not .001<=area<=.30:continue
+            lo=corners.min(0);hi=corners.max(0)
+            out.append({"kind":"navigation_sign","box":[float(lo[0]),float(lo[1]),float(hi[0]),float(hi[1])],"confidence":None,"source":"teacher_registry","inliers":int(m.sum()),"cues":self.cues[i]})
+        return out
 if __name__=="__main__":
     import argparse
     p=argparse.ArgumentParser();p.add_argument("--world",required=True);p.add_argument("--box",nargs=4,type=float,required=True)
@@ -52,4 +85,9 @@ if __name__=="__main__":
         frames,_,_=collect(3,size=(640,480))
         img=Image.fromarray(np.uint8(np.clip(np.median(np.stack(frames),axis=0)*255,0,255)))
         crop=img.crop((int(640*x),int(480*y),int(640*X),int(480*Y)))
-        r=SignRegistry(a.world);r.add(crop,teacher_verified=True);print(json.dumps({"registered":len(r.rows),"image_saved":False,"input_sent":False}))
+        from semantic_perception import native_ocr,cue
+        try:cues=cue(native_ocr(crop.resize((crop.width*2,crop.height*2)),"en-US"))
+        except Exception:cues=[]
+        r=SignRegistry(a.world);r.add(crop,teacher_verified=True,cues=cues)
+        hits=r.detect(img)
+        print(json.dumps({"registered":len(r.rows),"known_sign_matches":len(hits),"inliers":max((d["inliers"] for d in hits),default=0),"navigation_cues":cues,"image_saved":False,"input_sent":False}))

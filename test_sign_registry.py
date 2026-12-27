@@ -11,4 +11,11 @@ class SignRegistryTest(unittest.TestCase):
             with self.assertRaises(ValueError):r.add(a)
             r.add(a,True);self.assertTrue(r.verify(a));self.assertFalse(r.verify(b))
             self.assertTrue(SignRegistry("world",Path(t)).verify(a));self.assertFalse(SignRegistry("other",Path(t)).verify(a))
+    def test_locate_known_sign_in_scene(self):
+        with tempfile.TemporaryDirectory() as t:
+            rng=np.random.default_rng(31);a=rng.integers(0,256,(120,140),dtype=np.uint8);frame=np.zeros((480,640),dtype=np.uint8);frame[110:230,230:370]=a
+            r=SignRegistry("world",Path(t));r.add(Image.fromarray(a),True,["exit"])
+            h=r.detect(Image.fromarray(frame));self.assertEqual(len(h),1)
+            self.assertEqual(h[0]["cues"],["exit"]);self.assertAlmostEqual(h[0]["box"][0],230/640,places=2)
+            self.assertEqual(r.detect(Image.fromarray(rng.integers(0,256,(480,640),dtype=np.uint8))),[])
 if __name__=="__main__":unittest.main()

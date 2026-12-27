@@ -1,7 +1,7 @@
 import unittest,time,json
 import numpy as np
 import cv2
-from semantic_perception import boxes,ocr_regions,cue,inspect,SemanticWorker,voice_intent,track_boxes
+from semantic_perception import boxes,ocr_regions,cue,inspect,SemanticWorker,voice_intent,track_boxes,hud_candidate,mask_hud
 class Fake:
     def __init__(self,d):self.d=d
     def _chat(self,*a,**kw):return json.dumps({"detections":self.d})
@@ -43,11 +43,12 @@ class SemanticTest(unittest.TestCase):
         self.assertEqual(len(x),3);self.assertNotIn("advertisement",[r["kind"] for r in x])
         self.assertEqual(x[-1]["cues"],["exit"])
     def test_stale_revision_and_motion(self):
-        w=SemanticWorker(lambda im:[]);w.result=(10,np.zeros((4,4)),0,1,[{"kind":"avatar"}])
+        w=SemanticWorker(lambda im:[]);w.result=(10,np.zeros((4,4)),0,1,[{"kind":"avatar","box":[.0,.0,1.,1.]}])
         self.assertEqual(w.current(np.zeros((4,4)),1,11)[1],"visual_hint")
         self.assertEqual(w.current(np.ones((4,4)),1,11),([],"stale"))
         self.assertEqual(w.current(np.zeros((4,4)),2,11),([],"stale"))
-        self.assertEqual(w.current(np.zeros((4,4)),1,13),([],"stale"))
+        self.assertEqual(w.current(np.zeros((4,4)),1,13)[1],"cached_hint")
+        self.assertEqual(w.current(np.zeros((4,4)),1,21),([],"stale"))
     def test_track_shift_and_loss(self):
         rng=np.random.default_rng(14);a=cv2.GaussianBlur(rng.random((240,320),dtype=np.float32),(3,3),0)
         b=cv2.warpAffine(a,np.float32([[1,0,5],[0,1,4]]),(320,240))
@@ -55,6 +56,11 @@ class SemanticTest(unittest.TestCase):
         self.assertEqual(len(r),1);self.assertTrue(r[0]["tracked"]);self.assertEqual(r[0]["cues"],[])
         self.assertAlmostEqual(r[0]["box"][0],.2+5/320,places=2)
         self.assertEqual(track_boxes(a,np.zeros_like(a),[{"kind":"avatar","box":[.2,.2,.7,.7],"confidence":.95}]),[])
+    def test_hud_exclusion_and_local_change(self):
+        self.assertTrue(hud_candidate([.74,.12,.87,.35]));self.assertFalse(hud_candidate([.4,.4,.7,.8]))
+        w=SemanticWorker(lambda im:[]);ref=np.zeros((100,100));box={"kind":"avatar","box":[.4,.4,.5,.5]}
+        w.result=(10,ref,1,1,[box]);cur=ref.copy();cur[40:50,40:50]=1
+        self.assertEqual(w.current(cur,1,11),([],"stale"))
     def test_speech_observation(self):
         for text,kind in [("Stop now","stop"),("\u3064\u3044\u3066\u304d\u3066","follow_request"),("","silence"),("run a shell","conversation")]:
             r=voice_intent(text);self.assertEqual(r["intent"],kind);self.assertFalse(r["motion_allowed"]);self.assertFalse(r["transcript_saved"])
