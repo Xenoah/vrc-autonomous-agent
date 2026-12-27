@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 P=Path(__file__).parent
 ALLOWED={
-"gameplay":{"open_quick_menu":{"quick_menu"},"w_tap":{"translated"},"a_tap":{"translated"},"r_tap":{"action_menu"},"f4_tap":{"self_view_toggled"},"click_screen":{"camera_changed"}},
+"gameplay":{"open_quick_menu":{"quick_menu"},"w_tap":{"translated"},"a_tap":{"translated"},"r_tap":{"action_menu"},"f4_tap":{"self_view_toggled"},"click_screen":{"camera_changed","unexpected_avatar"},"recover_robot_ctrl_backslash":{"robot_restored"},"recover_robot_shift_escape":{"robot_restored"}},
 "quick_menu":{"open_avatars":{"avatar_menu"}},
 "avatar_menu":{"open_owned":{"owned_list"},"open_recent":{"recent_list"},"open_worlds":{"world_browser"},"explore_avatars":{"paid_shop"}},
 "world_browser":{"open_current_world":{"world_details"},"search_exact":{"fuzzy_results","exact_result"}},
@@ -19,7 +19,7 @@ ALLOWED={
 "paid_shop":{"return_avatar_menu":{"avatar_menu"}}
 }
 # A verified observation can still be an undesirable transition.
-CAUTION={"paid_shop","fuzzy_results","camera_changed"}
+CAUTION={"paid_shop","fuzzy_results","camera_changed","unexpected_avatar"}
 def learn(events):
     table=defaultdict(lambda:{"verified":0,"unknown":0,"invalid":0,"caution":0,"outcomes":{}})
     ids=set()
@@ -50,4 +50,5 @@ if __name__=="__main__":
     result={"schema":1,"source":"manual confirmed screen transitions, not autonomous execution","events":len(e),"verified":sum(x["verified"] for x in table),"unknown":sum(x["unknown"] for x in table),"caution":sum(x["caution"] for x in table),"policy":table,"live_motion":False}
     (P/"results"/"real-observed-policy.json").write_text(json.dumps(result,indent=2,ensure_ascii=False),encoding="utf-8")
     print(json.dumps({k:v for k,v in result.items() if k!="policy"}))
+
 

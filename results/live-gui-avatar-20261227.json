@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-27",
+  "time_jst": "18:38–18:40",
+  "operator": "Assistant via Computer Use GUI",
+  "observations": [
+    {
+      "task": "avatar_changed",
+      "outcome": "In official Home's free in-world avatar station, gameplay click changed camera aim and triggered visible 'Avatar changed to [Protogen] Kuro' toast followed by loading diamonds, then fresh self-view and mirror rendered a non-Robot avatar.",
+      "lesson": "Actual avatar swap confirmed, but selected avatar was not the intended thumbnail; this is a caution outcome, not successful target selection. Do not automate click while camera-captured.",
+      "target_match": false
+    },
+    {
+      "task": "avatar_recovery",
+      "outcome": "Original Robot restoration attempted with documented Ctrl+backslash and Shift+Escape; fresh screenshots still showed new avatar.",
+      "lesson": "Restoration unconfirmed; stop further arbitrary switches. Retry only from visible known avatar menu or with user input."
+    }
+  ],
+  "credit_for_intended_avatar": false,
+  "credit_to_muse": false
+}

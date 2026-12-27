@@ -222,5 +222,29 @@
     "action": "f4_tap",
     "next": "unknown",
     "outcome": "unverified"
+  },
+  {
+    "id": "e29",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "click_screen",
+    "next": "unexpected_avatar",
+    "outcome": "confirmed"
+  },
+  {
+    "id": "e30",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "recover_robot_ctrl_backslash",
+    "next": "unknown",
+    "outcome": "unverified"
+  },
+  {
+    "id": "e31",
+    "source": "skydive_gui_human_label",
+    "state": "gameplay",
+    "action": "recover_robot_shift_escape",
+    "next": "unknown",
+    "outcome": "unverified"
   }
 ]

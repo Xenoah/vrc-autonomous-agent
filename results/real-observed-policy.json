@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "source": "manual confirmed screen transitions, not autonomous execution",
-  "events": 28,
-  "verified": 23,
-  "unknown": 5,
-  "caution": 5,
+  "events": 31,
+  "verified": 24,
+  "unknown": 7,
+  "caution": 6,
   "policy": [
     {
       "state": "avatar_menu",
@@ -85,14 +85,15 @@
     {
       "state": "gameplay",
       "action": "click_screen",
-      "verified": 2,
+      "verified": 3,
       "unknown": 0,
       "invalid": 0,
-      "caution": 2,
+      "caution": 3,
       "outcomes": {
-        "camera_changed": 2
+        "camera_changed": 2,
+        "unexpected_avatar": 1
       },
-      "verified_posterior": 0.75,
+      "verified_posterior": 0.8,
       "proposal_only": true
     },
     {
@@ -122,6 +123,28 @@
     {
       "state": "gameplay",
       "action": "r_tap",
+      "verified": 0,
+      "unknown": 1,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {},
+      "verified_posterior": 0.5,
+      "proposal_only": true
+    },
+    {
+      "state": "gameplay",
+      "action": "recover_robot_ctrl_backslash",
+      "verified": 0,
+      "unknown": 1,
+      "invalid": 0,
+      "caution": 0,
+      "outcomes": {},
+      "verified_posterior": 0.5,
+      "proposal_only": true
+    },
+    {
+      "state": "gameplay",
+      "action": "recover_robot_shift_escape",
       "verified": 0,
       "unknown": 1,
       "invalid": 0,
