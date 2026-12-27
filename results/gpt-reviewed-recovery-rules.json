@@ -1,0 +1,20 @@
+[
+  {
+    "reason": "survey rotation unverified",
+    "review": "Large-frame change lost overlap; use 75ms yaw and continuous Lucas-Kanade tracks with forward/back check and RANSAC. Stop input if insufficient consensus, retain observer.",
+    "status": "validated_on_real_private_scene",
+    "evidence": "Continuous scan 6/6, two successive three-turn runs."
+  },
+  {
+    "reason": "loop step direction or neutral uncertain",
+    "review": "Small backward radial signal depends on camera viewpoint. Calibrate static noise and supplement with background affine contraction under high feature support. Never treat visual motion as metric truth.",
+    "status": "validated_for_later_routes_only",
+    "evidence": "150ms clockwise 4/4, 200ms both directions 8/8, 200ms two steps/leg 8/8. Earlier uncertain runs retained."
+  },
+  {
+    "reason": "loop step direction or neutral uncertain",
+    "review": "Small backward radial signal depends on camera viewpoint. Calibrate static noise and supplement with background affine contraction under high feature support. Never treat visual motion as metric truth.",
+    "status": "validated_for_later_routes_only",
+    "evidence": "150ms clockwise 4/4, 200ms both directions 8/8, 200ms two steps/leg 8/8. Earlier uncertain runs retained."
+  }
+]

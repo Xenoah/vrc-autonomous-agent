@@ -1,0 +1,142 @@
+{
+  "continuous_scan_right": {
+    "attempts": 6,
+    "visual_verified": 6,
+    "uncertain": 0,
+    "reward": 6,
+    "recent_three_verified": true,
+    "private_rehearsal_eligible": true,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "map_look_left": {
+    "attempts": 1,
+    "visual_verified": 1,
+    "uncertain": 0,
+    "reward": 1,
+    "recent_three_verified": false,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "map_look_right": {
+    "attempts": 1,
+    "visual_verified": 1,
+    "uncertain": 0,
+    "reward": 1,
+    "recent_three_verified": false,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "osc_look_button_left": {
+    "attempts": 3,
+    "visual_verified": 2,
+    "uncertain": 0,
+    "reward": 2,
+    "recent_three_verified": false,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "osc_look_button_right": {
+    "attempts": 3,
+    "visual_verified": 2,
+    "uncertain": 0,
+    "reward": 2,
+    "recent_three_verified": false,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "osc_look_right": {
+    "attempts": 1,
+    "visual_verified": 0,
+    "uncertain": 1,
+    "reward": -1,
+    "recent_three_verified": false,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "osc_move_backward": {
+    "attempts": 9,
+    "visual_verified": 7,
+    "uncertain": 2,
+    "reward": 5,
+    "recent_three_verified": true,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "osc_move_forward": {
+    "attempts": 9,
+    "visual_verified": 8,
+    "uncertain": 1,
+    "reward": 7,
+    "recent_three_verified": true,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "osc_move_jump": {
+    "attempts": 1,
+    "visual_verified": 1,
+    "uncertain": 0,
+    "reward": 1,
+    "recent_three_verified": false,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "osc_move_left": {
+    "attempts": 8,
+    "visual_verified": 8,
+    "uncertain": 0,
+    "reward": 8,
+    "recent_three_verified": true,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "osc_move_right": {
+    "attempts": 8,
+    "visual_verified": 8,
+    "uncertain": 0,
+    "reward": 8,
+    "recent_three_verified": true,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "osc_quick_menu_toggle": {
+    "attempts": 14,
+    "visual_verified": 11,
+    "uncertain": 0,
+    "reward": 11,
+    "recent_three_verified": true,
+    "private_rehearsal_eligible": true,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "osc_run_forward_jump_look_right": {
+    "attempts": 1,
+    "visual_verified": 1,
+    "uncertain": 0,
+    "reward": 1,
+    "recent_three_verified": false,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  },
+  "survey_right": {
+    "attempts": 1,
+    "visual_verified": 0,
+    "uncertain": 1,
+    "reward": -1,
+    "recent_three_verified": false,
+    "private_rehearsal_eligible": false,
+    "metric_navigation_eligible": false,
+    "metric_evidence": false
+  }
+}

@@ -41,7 +41,8 @@ def classify(frame,game,menu):
 def ask_gpt(reason,context):
     # Queue text only, no screenshot, identity, world URL, or microphone.
     BASE.mkdir(exist_ok=True)
-    d={"id":uuid.uuid4().hex,"lesson":"menu_toggle","reason":reason,"context":context,
+    lesson="world_survey" if "survey" in reason or "map" in reason else "walk" if "loop" in reason or "movement" in reason else "look" if "look" in reason else "compound" if "compound" in reason else "menu_toggle"
+    d={"id":uuid.uuid4().hex,"lesson":lesson,"reason":reason,"context":context,
        "reference":LESSONS[0]["reference"],"resolution":"pending_review"}
     with QUEUE.open("a",encoding="utf8") as f:f.write(json.dumps(d)+"\n")
 def send_toggle():

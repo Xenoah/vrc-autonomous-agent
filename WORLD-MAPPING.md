@@ -6,3 +6,5 @@
 - In public instances: no automatic public speech, invitations or interaction with strangers, no uncontrolled movement or disruption. Validate on private solo first and expand controlled owner-supervised tests before public use.
 - Official manuals: https://docs.vrchat.com/docs/osc-as-input-controller, https://creators.vrchat.com/worlds/udon/players/player-positions/, https://docs.vrchat.com/docs/action-menu
 - AgentTelemetryPanel source requires Unity/UdonSharp compile and VRChat Build & Test in an owned test world; not compiled or deployed here. The readout is opt-in, local player only. Debug logging stays off by default.
+
+Public unattended autonomous client use needs separate authoritative confirmation under VRChat Terms section 13.2; official OSC support is not blanket permission for unattended public bots. Private supervised tests only. A world-native Udon NavMesh NPC is a separate authorized-world option.
