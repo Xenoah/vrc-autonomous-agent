@@ -1,0 +1,56 @@
+{
+  "teacher": {
+    "source": "skydive_teacher",
+    "before": "gameplay",
+    "action": "mouse_right_click_at_screen_650_415",
+    "predicted": "look_right",
+    "actual": "look_right",
+    "pose_same": false,
+    "metric_pose": false,
+    "notes": "World landmarks moved left; also pitch changed. Student comparison is horizontal direction only."
+  },
+  "student": {
+    "source": "tool_live",
+    "observer": "wgc_continuous_tracking",
+    "action": "continuous_scan_right",
+    "before": "gameplay",
+    "predicted": "look_right",
+    "actual": "look_right",
+    "grade": "matched",
+    "input_sent": true,
+    "capture_before_after": true,
+    "live_motion": false,
+    "view_rotation": true,
+    "scores": {
+      "actual": "look_right",
+      "stop": true,
+      "delta_x_px": -55.133,
+      "delta_y_px": 0.298,
+      "valid_pairs": 31,
+      "tracked_pair_frames": 16,
+      "consensus": 1.0,
+      "tail": 12,
+      "tracking_coverage": 1.0,
+      "max_missing_pairs": 0,
+      "vertical_excursion_px": 0.298,
+      "vertical_net_px": 0.297
+    },
+    "performance": {
+      "frames": 32,
+      "elapsed_s": 0.945
+    },
+    "record": "observer_verdict"
+  },
+  "comparison": {
+    "grade": "direction_or_role_match",
+    "reason": "same semantic outcome; not identical trajectory or angle"
+  },
+  "failed_teacher": {
+    "source": "skydive_teacher",
+    "before": "gameplay",
+    "action": "Escape single tap",
+    "predicted": "quick_menu",
+    "actual": "unknown",
+    "notes": "Menu not visible after input; no positive teaching credit."
+  }
+}

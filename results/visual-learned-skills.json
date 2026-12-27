@@ -1,9 +1,9 @@
 {
   "continuous_scan_right": {
-    "attempts": 6,
-    "visual_verified": 6,
+    "attempts": 7,
+    "visual_verified": 7,
     "uncertain": 0,
-    "reward": 6,
+    "reward": 7,
     "recent_three_verified": true,
     "private_rehearsal_eligible": true,
     "metric_navigation_eligible": false,
