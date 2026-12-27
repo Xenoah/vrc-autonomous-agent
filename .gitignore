@@ -11,3 +11,4 @@ patch_*.py
 *.log
 *.wav
 *.png
+training-runs/
