@@ -1,0 +1,34 @@
+{
+  "source": "tool_live_skydive_supervised",
+  "auto_capture": false,
+  "results": [
+    {
+      "source": "tool_live",
+      "observer": "skydive_supervised",
+      "time": "2026-12-27T02:07:03.007208-08:00",
+      "action": "osc_quick_menu_toggle",
+      "before": "gameplay",
+      "predicted": "quick_menu",
+      "actual": "quick_menu",
+      "grade": "matched",
+      "capture_before_after": false,
+      "live_motion": false,
+      "input_sent": true,
+      "record": "observer_verdict"
+    },
+    {
+      "source": "tool_live",
+      "observer": "skydive_supervised",
+      "time": "2026-12-27T02:08:37.103194-08:00",
+      "action": "osc_quick_menu_toggle",
+      "before": "quick_menu",
+      "predicted": "gameplay",
+      "actual": "gameplay",
+      "grade": "matched",
+      "capture_before_after": false,
+      "live_motion": false,
+      "input_sent": true,
+      "record": "observer_verdict"
+    }
+  ]
+}

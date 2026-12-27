@@ -3,7 +3,7 @@ Teacher observations and actual tool execution are distinct. No automatic
 movement, public interaction, or target selection; fail closed on capture loss.
 """
 from pathlib import Path
-import argparse, datetime, json, socket, struct, time, re, subprocess
+import argparse, datetime, json, socket, struct, time, re, subprocess, uuid
 import numpy as np
 ROOT=Path(__file__).resolve().parent
 RESULT=ROOT/"training-runs"/"live-replay-evidence.jsonl"
@@ -56,6 +56,16 @@ def menu_once(sender,wait=time.sleep):
         sender(packet(1));wait(.10)
     finally:
         for _ in range(3):sender(packet(0));wait(.03)
+def look_packet(value):
+    if type(value)!=float or value not in (-0.25,0.0,0.25):raise ValueError("invalid look axis")
+    return osc_string("/input/LookHorizontal")+osc_string(",f")+struct.pack(">f",value)
+def look_once(sender,direction,wait=time.sleep):
+    if direction not in ("left","right"):raise ValueError("bad direction")
+    for _ in range(3):sender(look_packet(0.0))
+    try:
+        sender(look_packet(0.25 if direction=="right" else -0.25));wait(.22)
+    finally:
+        for _ in range(5):sender(look_packet(0.0));wait(.04)
 def window():
     import ctypes
     from ctypes import wintypes
@@ -100,18 +110,69 @@ def probe():
             "baseline":stability,"visual_comparison":delta,"live_motion":False}
     append(result)
     return result
+def supervised_menu(before="gameplay"):
+    # Explicit supervised mode: a fresh Skydive observation substitutes only
+    # for the human observation, not for automatic capture or movement safety.
+    # The tool performs the official one-shot menu input; no motion is allowed.
+    if before not in ("gameplay","quick_menu"):raise ValueError("unknown initial role")
+    hwnd,pid=window()
+    if not listener_matches(pid):raise RuntimeError("VRChat OSC port 9000 not verified")
+    record={"source":"tool_live","observer":"skydive_supervised",
+            "id":uuid.uuid4().hex,"time":datetime.datetime.now().astimezone().isoformat(),
+            "action":"osc_quick_menu_toggle","before":before,
+            "predicted":"quick_menu" if before=="gameplay" else "gameplay","actual":"unknown","grade":"unverified",
+            "capture_before_after":False,"live_motion":False,"input_sent":False}
+    with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
+        menu_once(lambda p:sock.sendto(p,("127.0.0.1",9000)))
+    record["input_sent"]=True
+    append(record)
+    return record
+def supervised_look(direction):
+    hwnd,pid=window()
+    if not listener_matches(pid):raise RuntimeError("VRChat OSC port 9000 not verified")
+    record={"source":"tool_live","observer":"skydive_supervised",
+            "id":uuid.uuid4().hex,"time":datetime.datetime.now().astimezone().isoformat(),
+            "action":"osc_look_"+direction,"before":"gameplay",
+            "predicted":"look_"+direction,"actual":"unknown","grade":"unverified",
+            "capture_before_after":False,"live_motion":False,"view_rotation":True,"input_sent":False}
+    with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as sock:
+        look_once(lambda p:sock.sendto(p,("127.0.0.1",9000)),direction)
+    record["input_sent"]=True
+    append(record)
+    return record
+def supervised_result(attempt,observed):
+    if observed not in ("quick_menu","gameplay","look_left","look_right","unknown"):raise ValueError("unsupported state")
+    rows=[json.loads(line) for line in RESULT.read_text(encoding="utf-8").splitlines() if line.strip()]
+    match=[r for r in rows if r.get("id")==attempt]
+    if len(match)!=1 or match[0].get("observer")!="skydive_supervised" or not match[0].get("input_sent"):
+        raise ValueError("unknown or already evaluated attempt")
+    old=match[0]
+    age=(datetime.datetime.now().astimezone()-datetime.datetime.fromisoformat(old["time"])).total_seconds()
+    if not 0<=age<=180:raise ValueError("stale observation")
+    result=dict(old,actual=observed,grade=grade(old["predicted"],observed,True,"tool_live"),record="observer_verdict")
+    append(result)
+    return result
 def main():
     p=argparse.ArgumentParser();cmd=p.add_subparsers(dest="command",required=True)
     t=cmd.add_parser("teach");t.add_argument("--action",required=True);t.add_argument("--predicted",required=True);t.add_argument("--observed",required=True)
     o=cmd.add_parser("observe")
-    r=cmd.add_parser("probe-menu");r.add_argument("--private-solo",action="store_true");r.add_argument("--owner-present",action="store_true");r.add_argument("--gameplay-visible",action="store_true")
+    r=cmd.add_parser("probe-menu");r.add_argument("--private-solo",action="store_true");r.add_argument("--owner-present",action="store_true");r.add_argument("--gameplay-visible",action="store_true");r.add_argument("--quick-menu-visible",action="store_true")
+    r.add_argument("--skydive-observer",action="store_true",help="Human supervised menu probe only; not automatic visual verification")
+    v=cmd.add_parser("supervised-result");v.add_argument("--id",required=True);v.add_argument("--observed",required=True,choices=("quick_menu","gameplay","look_left","look_right","unknown"))
+    l=cmd.add_parser("probe-look");l.add_argument("--direction",required=True,choices=("left","right"));l.add_argument("--private-solo",action="store_true");l.add_argument("--owner-present",action="store_true");l.add_argument("--gameplay-visible",action="store_true")
     a=p.parse_args()
     if a.command=="teach":
         d={"source":"skydive_teacher","action":a.action,"predicted":a.predicted,"actual":a.observed,"grade":grade(a.predicted,a.observed,True,"skydive_teacher"),"time":datetime.datetime.now().astimezone().isoformat()};append(d)
     elif a.command=="observe":
         hwnd,pid=window();a=snap(hwnd);d={"capture_ok":True,"osc_listener":listener_matches(pid),"descriptor_shape":list(a.shape),"input_sent":False}
+    elif a.command=="probe-look":
+        if not (a.private_solo and a.owner_present and a.gameplay_visible):p.error("Fresh supervised gameplay required")
+        d=supervised_look(a.direction)
+    elif a.command=="supervised-result":
+        d=supervised_result(a.id,a.observed)
     else:
-        if not (a.private_solo and a.owner_present and a.gameplay_visible):p.error("All three fresh human confirmations required")
-        d=probe()
+        if not (a.private_solo and a.owner_present and (a.gameplay_visible != a.quick_menu_visible)):p.error("Private solo, owner present, and exactly one fresh screen role required")
+        if a.quick_menu_visible and not a.skydive_observer:p.error("Closing menu requires human-observed Quick Menu")
+        d=supervised_menu("quick_menu" if a.quick_menu_visible else "gameplay") if a.skydive_observer else probe()
     print(json.dumps(d,ensure_ascii=True))
 if __name__=="__main__":main()

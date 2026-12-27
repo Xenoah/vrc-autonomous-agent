@@ -13,6 +13,18 @@ class TestReplay(unittest.TestCase):
             if p==packet(1):raise OSError("test")
         with self.assertRaises(OSError):menu_once(send,lambda _:None)
         self.assertEqual(sent[-3:],[packet(0)]*3)
+    def test_look_pulse(self):
+        sent=[]
+        look_once(sent.append,"right",lambda _:None)
+        self.assertEqual([struct.unpack(">f",b[-4:])[0] for b in sent],[0.,0.,0.,.25,0.,0.,0.,0.,0.])
+        with self.assertRaises(ValueError):look_once(sent.append,"up",lambda _:None)
+    def test_look_release_on_error(self):
+        sent=[]
+        def send(p):
+            sent.append(p)
+            if p==look_packet(-.25):raise OSError("test")
+        with self.assertRaises(OSError):look_once(send,"left",lambda _:None)
+        self.assertEqual(sent[-5:],[look_packet(0.)]*5)
     def test_roles(self):
         self.assertEqual(classify_role([" LAUNCH PAD "]),"quick_menu")
         self.assertEqual(classify_role(["世界","unknown"]), "unknown")

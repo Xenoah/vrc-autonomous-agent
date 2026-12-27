@@ -15,6 +15,20 @@ def real_summary():
         d=json.loads((ROOT/"results"/"real-observed-policy.json").read_text(encoding="utf-8-sig"))
         return {k:d[k] for k in ("events","verified","unknown","caution","live_motion")}
     except (FileNotFoundError,PermissionError,ValueError,KeyError):return {"events":0,"verified":0,"unknown":0,"caution":0,"live_motion":False}
+def tool_replay_summary():
+    try:
+        rows=[json.loads(x) for x in (ROOT/"training-runs/live-replay-evidence.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+        trials={}
+        for x in rows:
+            if x.get("source")=="tool_live" and x.get("id") and x.get("input_sent"):
+                trials[x["id"]]=x
+        results=list(trials.values())
+        return {"attempts":len(results),"matched":sum(x.get("grade")=="matched" for x in results),
+                "unknown":sum(x.get("grade")=="unverified" for x in results),
+                "mismatch":sum(x.get("grade")=="mismatch" for x in results),
+                "automatic_capture":sum(bool(x.get("capture_before_after")) for x in results),
+                "items":[{k:x.get(k) for k in ("action","before","predicted","actual","grade")} for x in results[-10:]]}
+    except (FileNotFoundError,PermissionError,ValueError):return {"attempts":0,"matched":0,"unknown":0,"mismatch":0,"automatic_capture":0,"items":[]}
 def evidence_list():
     evidence=[]
     for name in ("live-gui-20261227.json","live-gui-search-20261227.json","live-gui-home-20261227.json","live-gui-avatar-20261227.json"):
@@ -24,7 +38,7 @@ def evidence_list():
         except (FileNotFoundError,PermissionError,ValueError):pass
     return evidence
 def snapshot():
-    return {"version":"0.5.3","live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
+    return {"version":"0.6.1","live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
 def document(data):
     t=(ROOT/"dashboard.html").read_text(encoding="utf-8-sig")
     # JSON is data, not executable source; escape HTML tag delimiters.
@@ -51,7 +65,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.path=="/":
             self.output(document(snapshot()).encode("utf-8"),"text/html; charset=utf-8")
         elif path.path=="/api/state":
-            self.output(json.dumps({"progress":read_progress(),"real":real_summary(),"evidence":evidence_list(),"live_motion":False},ensure_ascii=False).encode(),"application/json")
+            self.output(json.dumps({"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"live_motion":False},ensure_ascii=False).encode(),"application/json")
         else:self.send_error(404)
     def do_POST(self):self.send_error(405)
     def output(self,body,mode):
