@@ -150,25 +150,52 @@ def real_segment(route,admission,world):
     if STOP.exists():raise RuntimeError("stop latch set")
     with Lease():
         h,pid=window()
-        d=json.loads(ROLE.read_text(encoding="utf-8"))
-        if d.get("world")!=world_hash(world) or d.get("pid")!=pid or not 0<=time.time()-d.get("updated",0)<=600 or "gameplay" not in d or "quick_menu" not in d:raise RuntimeError("fresh world-bound teacher signature required")
-        game,menu=d["gameplay"],d["quick_menu"]
+        from ui_role import ROLE as HUD_ROLE,current as hud_role
+        d=json.loads(HUD_ROLE.read_text(encoding="utf-8"))
+        if d.get("world")!=world_hash(world) or d.get("pid")!=pid or not 0<=time.time()-d.get("updated",0)<=600 or "gameplay" not in d or "quick_menu" not in d:raise RuntimeError("fresh world-bound teacher HUD signature required")
         def admit():
             try:return bool(not STOP.exists() and window()==(h,pid) and ctypes.windll.user32.GetForegroundWindow()==h and time.time()-d["updated"]<=600)
             except Exception:return False
         def observe():
             if not admit() or not listener_matches(pid):return {}
+            state=hud_role(world)
+            if state!="gameplay":return {"gameplay":False}
             frames,_,_=collect(4,size=(160,120));before,after=frames[0],frames[-1]
-            state=role_classify(role_signature(np.median(np.stack(frames),axis=0)),game,menu)
             stable=float(np.median(np.abs(after-before)))<.025
             return {"foreground":admit(),"osc_listener":True,"stable":stable,"gameplay":state=="gameplay"}
+        from smoke_live_landmark import frame
+        from sparse_world_map import SparseMap
+        from vision_motion import match_background
+        if not admit():raise RuntimeError("desktop handoff no longer active")
+        origin=frame();local_map=SparseMap(world);local_map.add("start",origin)
+        last="start";mapped=0;route_started=time.monotonic()
         def act(action):
-            if action.startswith("look_"):r,_,perf=pulse(action[5:],kind="look",duration=.075,admit=admit)
-            else:r,_,perf=pulse(action,kind="move",duration=.1,admit=admit)
+            nonlocal last,mapped
+            if action.startswith("look_"):r,after,perf=pulse(action[5:],kind="look",duration=.075,admit=admit)
+            else:r,after,perf=pulse(action,kind="move",duration=.1,admit=admit)
             verdict="matched" if r.get("actual")==EXPECTED[action] and r.get("stop") is True and r.get("tracking_coverage",0)>=.85 and r.get("max_missing_pairs",999)<=3 else "unverified"
+            if verdict=="matched":
+                try:
+                    name=f"view-{mapped+1}";local_map.add(name,after,from_name=last);last=name;mapped+=1
+                except ValueError:
+                    r["actual"]="unknown";r["map_failure"]=True;verdict="unverified"
             append({"source":"tool_live","observer":"supervised_agent","id":uuid.uuid4().hex,"action":"osc_"+("move_"+action if not action.startswith("look_") else action),"before":"gameplay","predicted":EXPECTED[action],"actual":r.get("actual","unknown"),"grade":verdict,"input_sent":True,"capture_before_after":True,"live_motion":not action.startswith("look_"),"metric_position":False,"scores":r,"performance":perf,"record":"observer_verdict"})
             return r
-        return execute_segment(route,admission,observe,act,stop=STOP.exists,deadline=20)
+        result=execute_segment(route,admission,observe,act,stop=STOP.exists,deadline=20)
+        result["survey_keyframes"]=len(local_map.frames);result["survey_edges"]=len(local_map.edges)
+        if mapped:
+            local_map.save(RUNS/("route-survey-"+uuid.uuid4().hex[:8]+".npz"))
+        if result["state"]=="COMPLETE_SEGMENT" and all(x in ("forward","backward","left","right") for x in route) and route.count("forward")==route.count("backward") and route.count("left")==route.count("right"):
+            # Closure is measured only after every visually verified segment stops.
+            final=frame();m=match_background(origin,final)
+            if m is not None:
+                a,b,ratio=m;err=float(np.median(np.linalg.norm(b-a,axis=1)))
+                closure={"median_pixel_error":round(err,3),"reference_inliers":len(a),"inlier_fraction":round(ratio,3),"visual_closure":err<=3 and len(a)>=40 and ratio>=.75}
+            else:closure={"visual_closure":False}
+            result["closure"]=closure
+            summary={"duration_ms_per_step":100,"steps_per_leg":1,"route":route,"completed":True,"attempts":result["attempts"],"matched":result["matched"],"duration_s":round(time.monotonic()-route_started,3),"metric":False,"closure":closure}
+            with (RUNS/"loop-results.jsonl").open("a",encoding="utf-8") as f:f.write(json.dumps(summary)+"\n")
+        return result
 def publish(d):
     # Only categorical readiness/statistics. Never world name, local path, image or transcript.
     RUNS.mkdir(exist_ok=True)

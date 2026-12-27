@@ -32,8 +32,8 @@ class RelativeCloudAtlas:
         for _,_,j,ss,RR,tt,q in options[1:]:
             b=ss*(p@RR.T)+tt
             if float(np.median(np.linalg.norm(a-b,axis=1)))>.25:return {"state":"conflict","reason":"independent registrations disagree","metric":False}
-        self.scans[key]=scan;self.transforms[key]=(s,R,t);self.links[key]={"anchor":k,"inliers":n,"median_error":r["median_error"],"independent_support":len(options)}
-        return {"state":"registered","inliers":n,"independent_support":len(options),"metric":False}
+        self.scans[key]=scan;self.transforms[key]=(s,R,t);self.links[key]={"anchor":k,"inliers":n,"median_error":r["median_error"],"independent_support":len(options),"coarse_relative":bool(r.get("coarse_relative")),"holdout_inliers":r.get("holdout_inliers"),"holdout_count":r.get("holdout_count")}
+        return {"state":"registered","inliers":n,"independent_support":len(options),"coarse_relative":bool(r.get("coarse_relative")),"holdout_inliers":r.get("holdout_inliers"),"holdout_count":r.get("holdout_count"),"metric":False}
     def preview(self,max_points=1600):
         if not 32<=max_points<=4000:raise ValueError("point cap")
         points=[]
@@ -44,7 +44,7 @@ class RelativeCloudAtlas:
             # Voxel deduplication at 0.03 anchor units, deterministic cap.
             _,idx=np.unique(np.round(p/.03).astype(np.int64),axis=0,return_index=True);p=p[np.sort(idx)]
             if len(p)>max_points:p=p[np.linspace(0,len(p)-1,max_points,dtype=int)]
-        return {"points":p.round(4).tolist(),"point_count":len(p),"scans":len(self.scans),"registered_links":len(self.links),"metric":False,"scale":"anchor relative baseline; not metres","motion_allowed":False}
+        return {"points":p.round(4).tolist(),"point_count":len(p),"scans":len(self.scans),"registered_links":len(self.links),"coarse_links":sum(x.get("coarse_relative",False) for x in self.links.values()),"metric":False,"scale":"anchor relative baseline; not metres","motion_allowed":False}
 
 def load_local(world_key,root):
     import json

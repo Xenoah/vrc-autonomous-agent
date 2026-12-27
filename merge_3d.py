@@ -1,6 +1,6 @@
 """Register two measured relative clouds only when common 3D ORB features exist."""
 import numpy as np,cv2
-from map_registration import register
+from map_registration import register,register_coarse_relative
 def merge(first,second):
     a=np.asarray(first["points"],dtype=float);b=np.asarray(second["points"],dtype=float)
     da=np.asarray(first["point_descriptors"],dtype=np.uint8);db=np.asarray(second["point_descriptors"],dtype=np.uint8)
@@ -15,6 +15,7 @@ def merge(first,second):
     pairs=[(i,j) for i,j in good.items() if rev.get(j)==i]
     if len(pairs)<12:raise ValueError("not enough shared reconstructed landmarks")
     x=np.array([b[j] for i,j in pairs]);y=np.array([a[i] for i,j in pairs])
-    r=register(x,y,threshold=.12)
+    try:r=register(x,y,threshold=.12)
+    except ValueError:r=register_coarse_relative(x,y)
     aligned=r["scale"]*(b@np.array(r["rotation"]).T)+np.array(r["translation"])
     return {"points":np.vstack([a,aligned]).tolist(),"registration":r,"metric":False,"shared_correspondences":len(pairs)}
