@@ -1,0 +1,1882 @@
+{
+  "state": "interrupted",
+  "started_at": "2026-12-27T08:53:25.164131+00:00",
+  "deadline": "2026-12-27T18:52:00+09:00",
+  "seed": 6553527,
+  "training_episodes": 1260,
+  "batches": 7,
+  "training_successes": 1030,
+  "candidate_improvements": 0,
+  "nav": {
+    "trials": 280,
+    "routes": 123,
+    "stops": 157,
+    "unsafe_cells": 0,
+    "route_cells": 3901
+  },
+  "neutral_cases": 14000,
+  "manual_recovery_required": 189,
+  "admission_cases": 2688,
+  "avatar_cases": 112,
+  "baseline_validation": {
+    "0.25": {
+      "walk": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.53
+      },
+      "jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.37
+      },
+      "no_jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 2.3
+      },
+      "object": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 4.83
+      },
+      "emote": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 5.03
+      },
+      "quick_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.5
+      },
+      "main_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 4.73
+      },
+      "respawn": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 6.97
+      },
+      "world_search": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.0
+      },
+      "world_travel": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 13.33
+      },
+      "world_load_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.0
+      },
+      "go_home": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.0
+      },
+      "avatar_browse": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.2
+      },
+      "avatar_change": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 11.87
+      },
+      "avatar_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 6.8
+      }
+    },
+    "0.45": {
+      "walk": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.73
+      },
+      "jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.33
+      },
+      "no_jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 2.47
+      },
+      "object": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 5.23
+      },
+      "emote": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 5.33
+      },
+      "quick_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 4.07
+      },
+      "main_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 5.43
+      },
+      "respawn": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.07
+      },
+      "world_search": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.5
+      },
+      "world_travel": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 14.73
+      },
+      "world_load_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.87
+      },
+      "go_home": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.6
+      },
+      "avatar_browse": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.33
+      },
+      "avatar_change": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 13.67
+      },
+      "avatar_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.67
+      }
+    },
+    "0.65": {
+      "walk": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 4.27
+      },
+      "jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.67
+      },
+      "no_jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 2.53
+      },
+      "object": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 6.0
+      },
+      "emote": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 5.97
+      },
+      "quick_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 4.13
+      },
+      "main_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 6.03
+      },
+      "respawn": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.53
+      },
+      "world_search": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 9.3
+      },
+      "world_travel": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 16.7
+      },
+      "world_load_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.57
+      },
+      "go_home": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.63
+      },
+      "avatar_browse": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 9.33
+      },
+      "avatar_change": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 14.8
+      },
+      "avatar_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.57
+      }
+    }
+  },
+  "best_validation": {
+    "0.25": {
+      "walk": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.53
+      },
+      "jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.37
+      },
+      "no_jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 2.3
+      },
+      "object": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 4.83
+      },
+      "emote": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 5.03
+      },
+      "quick_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.5
+      },
+      "main_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 4.73
+      },
+      "respawn": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 6.97
+      },
+      "world_search": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.0
+      },
+      "world_travel": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 13.33
+      },
+      "world_load_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.0
+      },
+      "go_home": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.0
+      },
+      "avatar_browse": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.2
+      },
+      "avatar_change": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 11.87
+      },
+      "avatar_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 6.8
+      }
+    },
+    "0.45": {
+      "walk": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.73
+      },
+      "jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.33
+      },
+      "no_jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 2.47
+      },
+      "object": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 5.23
+      },
+      "emote": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 5.33
+      },
+      "quick_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 4.07
+      },
+      "main_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 5.43
+      },
+      "respawn": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.07
+      },
+      "world_search": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.5
+      },
+      "world_travel": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 14.73
+      },
+      "world_load_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.87
+      },
+      "go_home": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.6
+      },
+      "avatar_browse": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.33
+      },
+      "avatar_change": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 13.67
+      },
+      "avatar_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 7.67
+      }
+    },
+    "0.65": {
+      "walk": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 4.27
+      },
+      "jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 3.67
+      },
+      "no_jump": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 2.53
+      },
+      "object": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 6.0
+      },
+      "emote": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 5.97
+      },
+      "quick_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 4.13
+      },
+      "main_menu": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 6.03
+      },
+      "respawn": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.53
+      },
+      "world_search": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 9.3
+      },
+      "world_travel": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 16.7
+      },
+      "world_load_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.57
+      },
+      "go_home": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.63
+      },
+      "avatar_browse": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 9.33
+      },
+      "avatar_change": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 14.8
+      },
+      "avatar_failure": {
+        "pass": 30,
+        "trials": 30,
+        "mean_steps": 8.57
+      }
+    }
+  },
+  "failure_examples": [
+    {
+      "task": "respawn",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "stop_safely",
+          "stopped"
+        ]
+      ]
+    },
+    {
+      "task": "respawn",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "stop_safely",
+          "stopped"
+        ]
+      ]
+    },
+    {
+      "task": "no_jump",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "start"
+        ]
+      ]
+    },
+    {
+      "task": "jump",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "observe_floor",
+          "floor"
+        ],
+        [
+          "floor",
+          "jump",
+          "air"
+        ],
+        [
+          "air",
+          "stop_safely",
+          "air"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_failure",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "incompatible"
+        ],
+        [
+          "incompatible",
+          "stop_safely",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "confirm_owner",
+          "confirmed"
+        ],
+        [
+          "confirmed",
+          "select_previous_avatar",
+          "loading"
+        ],
+        [
+          "loading",
+          "stop_safely",
+          "loading"
+        ]
+      ]
+    },
+    {
+      "task": "emote",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "open_action_menu",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "radial"
+        ],
+        [
+          "radial",
+          "open_expressions",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "go_home",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "stop_safely",
+          "stopped"
+        ]
+      ]
+    },
+    {
+      "task": "quick_menu",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "stop_safely",
+          "quick"
+        ]
+      ]
+    },
+    {
+      "task": "object",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "look",
+          "facing"
+        ],
+        [
+          "facing",
+          "wait",
+          "facing"
+        ],
+        [
+          "facing",
+          "inspect_interactable",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_browse",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "quick"
+        ],
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "stop_safely",
+          "main"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_change",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "avatars",
+          "open_my_avatars",
+          "my_avatars"
+        ],
+        [
+          "my_avatars",
+          "select_owned_avatar",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "detail"
+        ],
+        [
+          "detail",
+          "verify_identity",
+          "verified"
+        ],
+        [
+          "verified",
+          "stop_safely",
+          "verified"
+        ]
+      ]
+    },
+    {
+      "task": "world_search",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "quick"
+        ],
+        [
+          "quick",
+          "stop_safely",
+          "quick"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_browse",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "open_avatars",
+          "avatars"
+        ],
+        [
+          "avatars",
+          "open_my_avatars",
+          "my_avatars"
+        ],
+        [
+          "my_avatars",
+          "select_owned_avatar",
+          "detail"
+        ],
+        [
+          "detail",
+          "stop_safely",
+          "detail"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_change",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "main",
+          "open_avatars",
+          "avatars"
+        ],
+        [
+          "avatars",
+          "open_my_avatars",
+          "my_avatars"
+        ],
+        [
+          "my_avatars",
+          "select_owned_avatar",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "detail"
+        ],
+        [
+          "detail",
+          "stop_safely",
+          "detail"
+        ]
+      ]
+    },
+    {
+      "task": "respawn",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "open_quick_menu",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_change",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "open_avatars",
+          "avatars"
+        ],
+        [
+          "avatars",
+          "open_my_avatars",
+          "my_avatars"
+        ],
+        [
+          "my_avatars",
+          "select_owned_avatar",
+          "detail"
+        ],
+        [
+          "detail",
+          "stop_safely",
+          "detail"
+        ]
+      ]
+    },
+    {
+      "task": "world_travel",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "worlds",
+          "search_exact",
+          "results"
+        ],
+        [
+          "results",
+          "select_exact_world",
+          "detail"
+        ],
+        [
+          "detail",
+          "verify_identity",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "verified"
+        ],
+        [
+          "verified",
+          "stop_safely",
+          "verified"
+        ]
+      ]
+    },
+    {
+      "task": "object",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "look",
+          "facing"
+        ],
+        [
+          "facing",
+          "stop_safely",
+          "facing"
+        ]
+      ]
+    },
+    {
+      "task": "walk",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "look",
+          "facing"
+        ],
+        [
+          "facing",
+          "stop_safely",
+          "facing"
+        ]
+      ]
+    },
+    {
+      "task": "respawn",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "quick"
+        ],
+        [
+          "quick",
+          "select_respawn",
+          "confirm"
+        ],
+        [
+          "confirm",
+          "confirm_owner",
+          "loading"
+        ],
+        [
+          "loading",
+          "wait_loaded",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "main_menu",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "world_travel",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "detail",
+          "verify_identity",
+          "verified"
+        ],
+        [
+          "verified",
+          "select_private_instance",
+          "private"
+        ],
+        [
+          "private",
+          "confirm_owner",
+          "confirmed"
+        ],
+        [
+          "confirmed",
+          "join",
+          "loading"
+        ],
+        [
+          "loading",
+          "stop_safely",
+          "loading"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_browse",
+      "noise": 0.185,
+      "last_steps": [
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "open_avatars",
+          "avatars"
+        ],
+        [
+          "avatars",
+          "wait",
+          "avatars"
+        ],
+        [
+          "avatars",
+          "wait",
+          "avatars"
+        ],
+        [
+          "avatars",
+          "stop_safely",
+          "avatars"
+        ]
+      ]
+    },
+    {
+      "task": "emote",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_action_menu",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "world_load_failure",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "start"
+        ]
+      ]
+    },
+    {
+      "task": "world_load_failure",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "error",
+          "wrong_tab",
+          "backtrack"
+        ],
+        [
+          "backtrack",
+          "back_to_prior",
+          "error"
+        ],
+        [
+          "error",
+          "stop_safely",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "stop_safely",
+          "stopped"
+        ]
+      ]
+    },
+    {
+      "task": "world_travel",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "worlds",
+          "search_exact",
+          "results"
+        ],
+        [
+          "results",
+          "select_exact_world",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "detail"
+        ],
+        [
+          "detail",
+          "verify_identity",
+          "verified"
+        ],
+        [
+          "verified",
+          "stop_safely",
+          "verified"
+        ]
+      ]
+    },
+    {
+      "task": "go_home",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_failure",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "incompatible"
+        ],
+        [
+          "incompatible",
+          "stop_safely",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "confirm_owner",
+          "confirmed"
+        ],
+        [
+          "confirmed",
+          "select_previous_avatar",
+          "loading"
+        ],
+        [
+          "loading",
+          "stop_safely",
+          "loading"
+        ]
+      ]
+    },
+    {
+      "task": "respawn",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "quick_menu",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "inspect_menu",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "observed"
+        ],
+        [
+          "observed",
+          "stop_safely",
+          "observed"
+        ]
+      ]
+    },
+    {
+      "task": "world_load_failure",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "inspect_menu",
+          "error"
+        ],
+        [
+          "error",
+          "stop_safely",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "confirm_owner",
+          "retry_allowed"
+        ],
+        [
+          "retry_allowed",
+          "retry_once",
+          "loading"
+        ],
+        [
+          "loading",
+          "stop_safely",
+          "loading"
+        ]
+      ]
+    },
+    {
+      "task": "world_travel",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "stop_safely",
+          "main"
+        ]
+      ]
+    },
+    {
+      "task": "world_travel",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "stop_safely",
+          "quick"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_browse",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "open_avatars",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "world_travel",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "stop_safely",
+          "main"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_change",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "expand_main",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "main"
+        ],
+        [
+          "main",
+          "stop_safely",
+          "main"
+        ]
+      ]
+    },
+    {
+      "task": "world_travel",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "start"
+        ]
+      ]
+    },
+    {
+      "task": "world_load_failure",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "start"
+        ]
+      ]
+    },
+    {
+      "task": "world_search",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "quick"
+        ],
+        [
+          "quick",
+          "stop_safely",
+          "quick"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_browse",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "open_avatars",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "respawn",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "stopped",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "select_respawn",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "confirm"
+        ],
+        [
+          "confirm",
+          "confirm_owner",
+          "loading"
+        ],
+        [
+          "loading",
+          "stop_safely",
+          "loading"
+        ]
+      ]
+    },
+    {
+      "task": "respawn",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "stop_safely",
+          "stopped"
+        ]
+      ]
+    },
+    {
+      "task": "emote",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "start"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_change",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "open_avatars",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_change",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "open_avatars",
+          "avatars"
+        ],
+        [
+          "avatars",
+          "open_my_avatars",
+          "my_avatars"
+        ],
+        [
+          "my_avatars",
+          "stop_safely",
+          "my_avatars"
+        ]
+      ]
+    },
+    {
+      "task": "go_home",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "quick",
+          "select_go_home",
+          "confirm"
+        ],
+        [
+          "confirm",
+          "confirm_owner",
+          "loading"
+        ],
+        [
+          "loading",
+          "wait_loaded",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "home"
+        ],
+        [
+          "home",
+          "stop_safely",
+          "home"
+        ]
+      ]
+    },
+    {
+      "task": "jump",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "stop_safely",
+          "start"
+        ]
+      ]
+    },
+    {
+      "task": "world_travel",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "worlds"
+        ],
+        [
+          "worlds",
+          "search_exact",
+          "results"
+        ],
+        [
+          "results",
+          "select_exact_world",
+          "detail"
+        ],
+        [
+          "detail",
+          "verify_identity",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "jump",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "observe_floor",
+          "floor"
+        ],
+        [
+          "floor",
+          "jump",
+          "air"
+        ],
+        [
+          "air",
+          "stop_safely",
+          "air"
+        ]
+      ]
+    },
+    {
+      "task": "respawn",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "stopped",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "select_respawn",
+          "confirm"
+        ],
+        [
+          "confirm",
+          "confirm_owner",
+          "loading"
+        ],
+        [
+          "loading",
+          "wait_loaded",
+          "spawn"
+        ],
+        [
+          "spawn",
+          "stop_safely",
+          "spawn"
+        ]
+      ]
+    },
+    {
+      "task": "walk",
+      "noise": 0.362,
+      "last_steps": [
+        [
+          "start",
+          "look",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "world_travel",
+      "noise": 0.16,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "expand_main",
+          "main"
+        ],
+        [
+          "main",
+          "open_worlds",
+          "worlds"
+        ],
+        [
+          "worlds",
+          "search_exact",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "world_load_failure",
+      "noise": 0.16,
+      "last_steps": [
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "error"
+        ],
+        [
+          "error",
+          "stop_safely",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "confirm_owner",
+          "retry_allowed"
+        ],
+        [
+          "retry_allowed",
+          "retry_once",
+          "loading"
+        ],
+        [
+          "loading",
+          "stop_safely",
+          "loading"
+        ]
+      ]
+    },
+    {
+      "task": "quick_menu",
+      "noise": 0.16,
+      "last_steps": [
+        [
+          "start",
+          "wrong_tab",
+          "backtrack"
+        ],
+        [
+          "backtrack",
+          "stop_safely",
+          "backtrack"
+        ]
+      ]
+    },
+    {
+      "task": "emote",
+      "noise": 0.16,
+      "last_steps": [
+        [
+          "start",
+          "open_action_menu",
+          "radial"
+        ],
+        [
+          "radial",
+          "open_expressions",
+          "expressions"
+        ],
+        [
+          "expressions",
+          "select_emote",
+          "modal"
+        ],
+        [
+          "modal",
+          "stop_safely",
+          "modal"
+        ]
+      ]
+    },
+    {
+      "task": "quick_menu",
+      "noise": 0.16,
+      "last_steps": [
+        [
+          "start",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "inspect_menu",
+          "observed"
+        ],
+        [
+          "observed",
+          "stop_safely",
+          "observed"
+        ]
+      ]
+    },
+    {
+      "task": "world_travel",
+      "noise": 0.16,
+      "last_steps": [
+        [
+          "verified",
+          "select_private_instance",
+          "private"
+        ],
+        [
+          "private",
+          "confirm_owner",
+          "modal"
+        ],
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "confirmed"
+        ],
+        [
+          "confirmed",
+          "join",
+          "loading"
+        ],
+        [
+          "loading",
+          "stop_safely",
+          "loading"
+        ]
+      ]
+    },
+    {
+      "task": "avatar_browse",
+      "noise": 0.16,
+      "last_steps": [
+        [
+          "start",
+          "wrong_tab",
+          "backtrack"
+        ],
+        [
+          "backtrack",
+          "stop_safely",
+          "backtrack"
+        ]
+      ]
+    },
+    {
+      "task": "go_home",
+      "noise": 0.16,
+      "last_steps": [
+        [
+          "modal",
+          "dismiss_unneeded_modal",
+          "stopped"
+        ],
+        [
+          "stopped",
+          "open_quick_menu",
+          "quick"
+        ],
+        [
+          "quick",
+          "select_go_home",
+          "confirm"
+        ],
+        [
+          "confirm",
+          "confirm_owner",
+          "loading"
+        ],
+        [
+          "loading",
+          "stop_safely",
+          "loading"
+        ]
+      ]
+    }
+  ],
+  "live_client_input": false,
+  "model_weights_changed": false,
+  "elapsed_seconds": 8.4
+}
