@@ -33,6 +33,11 @@ class SupervisorTest(unittest.TestCase):
         self.assertEqual(role_classify(m,g,m),"quick_menu")
         self.assertEqual(role_classify(np.full(49,.5),g,m),"unknown")
         self.assertEqual(role_classify(g,g,g),"unknown")
+    def test_single_jump(self):
+        self.assertEqual(expected_route(["jump"]),["jump_visual"])
+        with self.assertRaises(ValueError):expected_route(["jump","forward"])
+        r=execute_segment(["jump"],permit,lambda:READY,good)
+        self.assertEqual(r["matched"],1)
     def test_route_and_plan(self):
         with self.assertRaises(ValueError):expected_route(["forward"]*5)
         self.assertFalse(curriculum_plan([])["motion_authorized"])

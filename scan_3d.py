@@ -26,7 +26,7 @@ def correspond(a,b,with_descriptors=False):
     if len(pairs)<24:raise ValueError("insufficient mutual features")
     a=np.float32([x[i].pt for i,j in pairs]);b=np.float32([y[j].pt for i,j in pairs])
     return (a,b,d[[i for i,j in pairs]].copy()) if with_descriptors else (a,b)
-def reconstruct(a,b,K,descriptors=None):
+def reconstruct(a,b,K,descriptors=None,anchor_ids=None):
     E,m=cv2.findEssentialMat(a,b,K,method=cv2.RANSAC,prob=.999,threshold=1.5)
     if E is None or E.shape!=(3,3):raise ValueError("degenerate essential")
     n,R,t,m2=cv2.recoverPose(E,a,b,K,mask=m)
@@ -53,6 +53,9 @@ def reconstruct(a,b,K,descriptors=None):
     rx=math.atan2(R[2,1],R[2,2]);ry=math.atan2(-R[2,0],sy);rz=math.atan2(R[1,0],R[0,0])
     result={"points":np.round(points,4).tolist(),"pose":{"rotation_matrix":np.round(R,6).tolist(),"roll_pitch_yaw_deg_zyx":[round(math.degrees(z),3) for z in (rx,ry,rz)],"translation_unit":np.round(t.ravel(),6).tolist()},"point_count":len(points),"mutual_matches":len(a),"median_parallax_deg":round(float(np.median(par)),3),"median_reprojection_px":round(float(np.median(reproj[valid])),4),"scale":"baseline_unit_not_metres"}
     if descriptors is not None:result["point_descriptors"]=descriptors[source_indices[valid]].tolist()
+    if anchor_ids is not None:
+        result["anchor_ids"]=np.asarray(anchor_ids)[source_indices[valid]].tolist()
+        result["uv_anchor"]=u[valid].round(3).tolist();result["uv_view"]=v[valid].round(3).tolist()
     return result
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--world",required=True,help="Exact private world identity; required for future scan registration");p.add_argument("--direction",choices=("left","right"),default="right")

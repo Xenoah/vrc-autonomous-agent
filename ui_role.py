@@ -47,20 +47,26 @@ def capture(count=4,timeout=3):
     return np.median(np.stack(samples),axis=0),dims[0],pid
 def record(world,role,path=ROLE):
     if role not in ("gameplay","quick_menu") or not world:raise ValueError("teacher role required")
+    from connection_state import current as connection
+    link=connection()
+    if link["state"]!="IN_WORLD" or not link["epoch"]:raise RuntimeError("world connection not established")
     s,dims,pid=capture();world_id=hashlib.sha256(world.encode()).hexdigest()
     try:
         d=json.loads(path.read_text(encoding="utf-8"))
-        if d.get("world")!=world_id or d.get("pid")!=pid or tuple(d.get("dims",[]))!=dims or not 0<=time.time()-d.get("updated",0)<=600:d={}
+        if d.get("world")!=world_id or d.get("pid")!=pid or d.get("epoch")!=link["epoch"] or tuple(d.get("dims",[]))!=dims or not 0<=time.time()-d.get("updated",0)<=600:d={}
     except (OSError,ValueError,TypeError):d={}
-    d.update({"world":world_id,"pid":pid,"dims":list(dims),"updated":time.time(),role:s.tolist()})
+    d.update({"world":world_id,"pid":pid,"epoch":link["epoch"],"dims":list(dims),"updated":time.time(),role:s.tolist()})
     complete="gameplay" in d and "quick_menu" in d
     if complete and (role_classify(d["gameplay"],d["gameplay"],d["quick_menu"])!="gameplay" or role_classify(d["quick_menu"],d["gameplay"],d["quick_menu"])!="quick_menu"):raise RuntimeError("teacher HUD states not distinct")
     path.parent.mkdir(exist_ok=True);tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(d),encoding="utf-8");tmp.replace(path)
     return {"role":role,"complete":complete,"green_fraction":round(s[0],4),"white_fraction":round(s[1],4),"input_sent":False}
 def current(world,path=ROLE):
     d=json.loads(path.read_text(encoding="utf-8"))
+    from connection_state import current as connection
+    link=connection()
+    if link["state"]!="IN_WORLD" or not link["epoch"]:return "unknown"
     s,dims,pid=capture()
-    if d.get("world")!=hashlib.sha256(world.encode()).hexdigest() or d.get("pid")!=pid or tuple(d.get("dims",[]))!=dims or not 0<=time.time()-d.get("updated",0)<=600 or "gameplay" not in d or "quick_menu" not in d:return "unknown"
+    if d.get("epoch")!=link["epoch"] or d.get("world")!=hashlib.sha256(world.encode()).hexdigest() or d.get("pid")!=pid or tuple(d.get("dims",[]))!=dims or not 0<=time.time()-d.get("updated",0)<=600 or "gameplay" not in d or "quick_menu" not in d:return "unknown"
     return role_classify(s,d["gameplay"],d["quick_menu"])
 def drill(world,cycles=2):
     """Bounded menu-only private curriculum. Zero movement; halt on role uncertainty."""

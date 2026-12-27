@@ -10,8 +10,8 @@ STOP=RUNS/"agent-stop.flag"
 LOCK=RUNS/"agent-operator.lock"
 STATUS=RUNS/"agent-readiness.json"
 ROLE=RUNS/"teacher-role-signatures.json"
-ACTIONS={"forward","backward","left","right","look_left","look_right"}
-EXPECTED={**{x:"move_"+x+"_visual" for x in ("forward","backward","left","right")},"look_left":"look_left","look_right":"look_right"}
+ACTIONS={"forward","backward","left","right","look_left","look_right","jump"}
+EXPECTED={**{x:"move_"+x+"_visual" for x in ("forward","backward","left","right")},"look_left":"look_left","look_right":"look_right","jump":"jump_visual"}
 @dataclass(frozen=True)
 class Admission:
     muse_released:bool=False
@@ -66,8 +66,10 @@ def preflight():
         with urllib.request.urlopen("http://127.0.0.1:8765/api/state",timeout=.5) as r:dash=r.status==200
     except Exception:dash=False
     d={"version":"0.12.0","state":"WAIT_HANDOFF","packages":packages,"services":health(),"game":g,"available_ram_mib":ram,"dashboard_loopback":dash,"stop_requested":STOP.exists(),"input_sent":False,"live_motion_authorized":False,"required_handoff":["Muse finished and desktop released","private solo instance","owner supervising","gameplay visible and clear floor","manual stop ready"]}
+    from connection_state import current as connection
+    d["connection_state"]=connection()["state"]
     d["vlm_model_files"]=all((Path.home()/"Qwen3-VL-K16"/n).is_file() for n in ("Qwen3VL-2B-Instruct-Q4_K_M.gguf","mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf"))
-    d["base_ready"]=bool(all(packages.values()) and g["window"] and g["osc_listener"] and ram is not None and ram>=2048 and not d["stop_requested"])
+    d["base_ready"]=bool(all(packages.values()) and g["window"] and g["osc_listener"] and d["connection_state"]=="IN_WORLD" and ram is not None and ram>=2048 and not d["stop_requested"])
     return d
 def curriculum_plan(records):
     from live_learning import aggregate
@@ -83,6 +85,7 @@ def local_records():
     except (OSError,ValueError):return []
 def expected_route(route):
     if not 1<=len(route)<=4 or any(x not in ACTIONS for x in route):raise ValueError("route is not one teacher-cleared bounded segment")
+    if "jump" in route and len(route)!=1:raise ValueError("jump must be an individually inspected trial")
     return [EXPECTED[x] for x in route]
 def execute_segment(route,admission,observe,act,*,clock=time.monotonic,stop=lambda:False,deadline=20):
     """Finite feedback loop; rejects before each action and stops on first uncertain result.
@@ -104,7 +107,7 @@ def execute_segment(route,admission,observe,act,*,clock=time.monotonic,stop=lamb
         except Exception:return {"state":"REVIEW","attempts":len(rows),"matched":sum(r["grade"]=="matched" for r in rows),"input_sent":bool(rows),"possible_input":True,"reason":"pulse interrupted; verify neutral before continuing","rows":rows}
         coverage=float(r.get("tracking_coverage",0));max_gap=r.get("max_missing_pairs",999)
         ok=r.get("actual")==pred and r.get("stop") is True and math.isfinite(coverage) and coverage>=.85 and type(max_gap) is int and max_gap<=3
-        rows.append({"action":action,"expected":pred,"actual":r.get("actual","unknown"),"grade":"matched" if ok else "unverified","stop":r.get("stop") is True,"tracking_coverage":coverage if math.isfinite(coverage) else 0})
+        rows.append({"terrain":r.get("terrain"),"action":action,"expected":pred,"actual":r.get("actual","unknown"),"grade":"matched" if ok else "unverified","stop":r.get("stop") is True,"tracking_coverage":coverage if math.isfinite(coverage) else 0})
         if not ok:return {"state":"REVIEW","attempts":len(rows),"matched":sum(x["grade"]=="matched" for x in rows),"input_sent":True,"reason":"prediction or neutral unverified","rows":rows}
     return {"state":"COMPLETE_SEGMENT","attempts":len(rows),"matched":len(rows),"input_sent":bool(rows),"metric":False,"rows":rows}
 def role_signature(frame):
@@ -140,9 +143,11 @@ def record_role(role,world,admission):
                 raise RuntimeError("teacher screens not sufficiently distinct; redo")
         tmp=ROLE.with_suffix(".tmp");tmp.write_text(json.dumps(d),encoding="utf-8");tmp.replace(ROLE)
         return {"role_recorded":role,"calibration_complete":("gameplay" in d and "quick_menu" in d),"input_sent":False}
-def real_segment(route,admission,world):
+def real_segment(route,admission,world,duration_ms=100,map_enabled=True):
     """Owner-present private-only route. Current world-bound calibration required."""
     if not admission.allowed():raise RuntimeError("fresh handoff required")
+    if "jump" in route and (duration_ms!=100 or map_enabled):raise ValueError("jump requires 100ms and no-map")
+    if duration_ms not in (100,150,200):raise ValueError("teacher-cleared pulse maximum 200ms")
     from live_replay import window,listener_matches,append
     from capture_wgc import collect
     from continuous_motion import pulse
@@ -151,10 +156,11 @@ def real_segment(route,admission,world):
     with Lease():
         h,pid=window()
         from ui_role import ROLE as HUD_ROLE,current as hud_role
+        from connection_state import current as connection
         d=json.loads(HUD_ROLE.read_text(encoding="utf-8"))
         if d.get("world")!=world_hash(world) or d.get("pid")!=pid or not 0<=time.time()-d.get("updated",0)<=600 or "gameplay" not in d or "quick_menu" not in d:raise RuntimeError("fresh world-bound teacher HUD signature required")
         def admit():
-            try:return bool(not STOP.exists() and window()==(h,pid) and ctypes.windll.user32.GetForegroundWindow()==h and time.time()-d["updated"]<=600)
+            try:return bool(connection()["state"]=="IN_WORLD" and connection()["epoch"]==d.get("epoch") and not STOP.exists() and window()==(h,pid) and ctypes.windll.user32.GetForegroundWindow()==h and time.time()-d["updated"]<=600)
             except Exception:return False
         def observe():
             if not admit() or not listener_matches(pid):return {}
@@ -167,14 +173,18 @@ def real_segment(route,admission,world):
         from sparse_world_map import SparseMap
         from vision_motion import match_background
         if not admit():raise RuntimeError("desktop handoff no longer active")
-        origin=frame();local_map=SparseMap(world);local_map.add("start",origin)
+        origin=frame();local_map=SparseMap(world) if map_enabled else None
+        if local_map:local_map.add("start",origin)
         last="start";mapped=0;route_started=time.monotonic()
         def act(action):
             nonlocal last,mapped
             if action.startswith("look_"):r,after,perf=pulse(action[5:],kind="look",duration=.075,admit=admit)
-            else:r,after,perf=pulse(action,kind="move",duration=.1,admit=admit)
+            else:r,after,perf=pulse(action,kind="move",duration=duration_ms/1000,admit=admit)
+            if action=="jump":
+                from terrain_guard import grade_vertical
+                r["terrain"]=grade_vertical(r)
             verdict="matched" if r.get("actual")==EXPECTED[action] and r.get("stop") is True and r.get("tracking_coverage",0)>=.85 and r.get("max_missing_pairs",999)<=3 else "unverified"
-            if verdict=="matched":
+            if verdict=="matched" and local_map is not None:
                 try:
                     name=f"view-{mapped+1}";local_map.add(name,after,from_name=last);last=name;mapped+=1
                 except ValueError:
@@ -182,8 +192,8 @@ def real_segment(route,admission,world):
             append({"source":"tool_live","observer":"supervised_agent","id":uuid.uuid4().hex,"action":"osc_"+("move_"+action if not action.startswith("look_") else action),"before":"gameplay","predicted":EXPECTED[action],"actual":r.get("actual","unknown"),"grade":verdict,"input_sent":True,"capture_before_after":True,"live_motion":not action.startswith("look_"),"metric_position":False,"scores":r,"performance":perf,"record":"observer_verdict"})
             return r
         result=execute_segment(route,admission,observe,act,stop=STOP.exists,deadline=20)
-        result["survey_keyframes"]=len(local_map.frames);result["survey_edges"]=len(local_map.edges)
-        if mapped:
+        result["survey_keyframes"]=len(local_map.frames) if local_map else 0;result["survey_edges"]=len(local_map.edges) if local_map else 0
+        if mapped and local_map:
             local_map.save(RUNS/("route-survey-"+uuid.uuid4().hex[:8]+".npz"))
         if result["state"]=="COMPLETE_SEGMENT" and all(x in ("forward","backward","left","right") for x in route) and route.count("forward")==route.count("backward") and route.count("left")==route.count("right"):
             # Closure is measured only after every visually verified segment stops.
@@ -193,7 +203,7 @@ def real_segment(route,admission,world):
                 closure={"median_pixel_error":round(err,3),"reference_inliers":len(a),"inlier_fraction":round(ratio,3),"visual_closure":err<=3 and len(a)>=40 and ratio>=.75}
             else:closure={"visual_closure":False}
             result["closure"]=closure
-            summary={"duration_ms_per_step":100,"steps_per_leg":1,"route":route,"completed":True,"attempts":result["attempts"],"matched":result["matched"],"duration_s":round(time.monotonic()-route_started,3),"metric":False,"closure":closure}
+            summary={"duration_ms_per_step":duration_ms,"steps_per_leg":1,"route":route,"completed":True,"attempts":result["attempts"],"matched":result["matched"],"duration_s":round(time.monotonic()-route_started,3),"metric":False,"closure":closure}
             with (RUNS/"loop-results.jsonl").open("a",encoding="utf-8") as f:f.write(json.dumps(summary)+"\n")
         return result
 def publish(d):
@@ -204,7 +214,7 @@ def main():
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest="task",required=True)
     c=sub.add_parser("check");c.add_argument("--save",action="store_true")
     sub.add_parser("plan")
-    s=sub.add_parser("rehearse");s.add_argument("--world",required=True);s.add_argument("--route",nargs="+",choices=sorted(ACTIONS),required=True)
+    s=sub.add_parser("rehearse");s.add_argument("--world",required=True);s.add_argument("--route",nargs="+",choices=sorted(ACTIONS),required=True);s.add_argument("--duration-ms",type=int,choices=(100,150,200),default=100);s.add_argument("--no-map",action="store_true",help="Use for mirror/uncertain environmental views")
     t=sub.add_parser("teach-role");t.add_argument("--world",required=True);t.add_argument("--role",choices=("gameplay","quick_menu"),required=True)
     for target in (s,t):
         for k in ("muse-released","private-solo","owner-present","gameplay-visible","clear-floor","manual-stop-ready"):target.add_argument("--"+k,action="store_true")
@@ -216,6 +226,6 @@ def main():
     else:
         ctx=Admission(a.muse_released,a.private_solo,a.owner_present,a.gameplay_visible,a.clear_floor,a.manual_stop_ready)
         if not ctx.allowed():p.error("fresh owner handoff and teacher-cleared route required")
-        d=record_role(a.role,a.world,ctx) if a.task=="teach-role" else real_segment(a.route,ctx,a.world)
+        d=record_role(a.role,a.world,ctx) if a.task=="teach-role" else real_segment(a.route,ctx,a.world,a.duration_ms,not a.no_map)
     print(json.dumps(d,allow_nan=False))
 if __name__=="__main__":main()
