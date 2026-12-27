@@ -2,7 +2,7 @@
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import json,pathlib,urllib.parse,time,html,ipaddress
 from classical_agent import scenario,skill_steps,TASKS
-from map_preview import summarize as map_summary
+from map_preview import summarize as map_summary,feature_payload,cloud_preview,vision_preview
 ROOT=pathlib.Path(__file__).parent
 PROGRESS=ROOT/"training-runs/hour-20261227-1752-r2/progress.json"
 def read_progress():
@@ -39,7 +39,7 @@ def evidence_list():
         except (FileNotFoundError,PermissionError,ValueError):pass
     return evidence
 def snapshot():
-    return {"version":"0.8.1","live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
+    return {"version":"0.9.0","live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
 def document(data):
     t=(ROOT/"dashboard.html").read_text(encoding="utf-8-sig")
     # JSON is data, not executable source; escape HTML tag delimiters.
@@ -69,6 +69,17 @@ class Handler(BaseHTTPRequestHandler):
             self.output((ROOT/"map-preview.html").read_bytes(),"text/html; charset=utf-8")
         elif path.path=="/api/map":
             self.output(json.dumps(map_summary(),ensure_ascii=False).encode(),"application/json")
+        elif path.path=="/api/cloud":
+            self.output(json.dumps(cloud_preview(),ensure_ascii=False).encode(),"application/json")
+        elif path.path=="/api/vision":
+            self.output(json.dumps(vision_preview(),allow_nan=False).encode(),"application/json")
+        elif path.path=="/api/features":
+            try:
+                q=urllib.parse.parse_qs(path.query,strict_parsing=True)
+                if set(q)!={"survey","frame"} or any(len(v)!=1 for v in q.values()):raise ValueError("bad query")
+                result=feature_payload(int(q["survey"][0]),int(q["frame"][0]))
+                self.output(json.dumps(result).encode(),"application/json")
+            except (ValueError,OSError,KeyError,IndexError,TypeError):self.send_error(400)
         elif path.path=="/api/state":
             self.output(json.dumps({"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"live_motion":False},ensure_ascii=False).encode(),"application/json")
         else:self.send_error(404)

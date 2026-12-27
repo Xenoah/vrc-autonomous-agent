@@ -7,7 +7,7 @@ import time, numpy as np
 from live_replay import window,normalize
 from PIL import Image
 def collect(count=8,timeout=4.0,size=(160,120)):
-    if size not in ((160,120),(320,240)) or not 1<=count<=60 or not 0<timeout<=10:raise ValueError("bounded capture required")
+    if size not in ((160,120),(320,240),(640,480)) or not 1<=count<=60 or not 0<timeout<=10:raise ValueError("bounded capture required")
     from windows_capture import WindowsCapture
     hwnd,pid=window()
     done=Event();images=[];timestamps=[];sizes=[];errors=[]
