@@ -130,6 +130,10 @@ class Panel:
                     self.events.put(('phase','文字起こし'))
                     heard=self.voice.asr.transcribe(x,hz,lang)
                     del x
+                    from semantic_perception import voice_intent
+                    observation=voice_intent(heard)
+                    self.post("ASR cue: "+observation["intent"]+" (observation only)")
+                    if observation["intent"]=="stop":self.session.stop();return
                 else:heard=text
                 if not self.session.active(epoch) or not self.session.accept(heard):return
                 if goal_type(heard)=='stop':self.events.put(('phase','音声停止'));self.session.stop();return
