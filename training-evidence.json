@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "date": "2026-12-27T17:40:41+09:00",
+  "source": "User-relayed Skydive desktop test; not Muse-controlled or independent verification",
+  "world": "KAGAMI 65535",
+  "reported_pass": [
+    "W/A/D movement",
+    "stop",
+    "Shift+W",
+    "respawn",
+    "Esc menu open/close",
+    "spawn/deck/slope/bridge visible",
+    "no observed fall or crash on tested terrain"
+  ],
+  "not_verified": [
+    "Space jump result",
+    "mouse-look (remote pointer capture failure)",
+    "CP selection",
+    "WARP",
+    "MAP",
+    "all routes",
+    "VR",
+    "FPS",
+    "voice",
+    "Muse autonomous movement"
+  ],
+  "credit_to_muse": false,
+  "live_motion_enabled": false
+}

@@ -43,3 +43,12 @@ CLI: python -B -X utf8 basic_training.py --train （学習を再実施） / --qu
 - 実VLM試験（合成画面のみ）: avatar_wallで匿名アバター存在yes・有効形式bbox1・他の地形不明、33.66秒で停止側。崖画像はfloor no/drop yes、avatar unknown、10.84秒で停止。座標精度・判定精度の定量化・ライブ映像・VRC実機は未検証。VLMはこの構成ではリアルタイム衝突回避には遅い。連続的な低遅延で確認済みの距離/地形入力を別途必要とする。
 - navigation-preview.png は単独の模擬地形計画図（緑=通行可能、濃色=不明/崖、赤=壁、茶=緩衝域、橙=アバター回避範囲、水色=経路）。
 - 次回パネル起動で「回避デモ」・手動フレーム判定有効。実機歩行の開始、公開ワールドへの自動移動、個人追跡は行わない。
+
+## v0.4 教育・評価（実機制御OFF）
+- Skydiveの17:40実機報告を training-evidence.json に分離。Muse制御の成功数に加えない。
+- 実機教育順: 平坦な招待制スペース・本人同席 → W/A/D・停止 → 視点 → Esc/R → 所有アバター切替 → ワールド移動・到着確認。Space、CP、WARP、MAPは未確認。
+- OSC軸は中立0が到着するまで保持。仮想受信機で独立タイマー、判断停止、全neutral欠落を評価。実機の短いパルス・中立復帰・手動停止確認まで歩行OFF。学習は安全ゲートを上書きしない。
+- アバター変更は outgoing /avatar/change を要求後の期待IDと新しい描画/UIで照合。誤ID・時間切れ・旧画面は成功扱いしない。
+- 公式: https://docs.vrchat.com/docs/osc-as-input-controller ; https://docs.vrchat.com/docs/osc-avatar-parameters ; https://docs.vrchat.com/docs/osc-overview
+- academy.py/test_academy.py は仮想受信機と偽transportのみ。実機入力なし、モデル重み更新なし。タグと差分コミットを保持。SQLite・実行データ・依存物は追跡しない。
+
