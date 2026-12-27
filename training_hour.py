@@ -5,7 +5,11 @@ from navigation import FloorGrid,AvatarDisc,ReactiveController
 from academy import run_curriculum
 P=pathlib.Path(__file__).parent
 def write(path, data):
-    tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8");tmp.replace(path)
+    tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
+    for i in range(20):
+        try:tmp.replace(path);return
+        except PermissionError:time.sleep(.05)
+    raise RuntimeError("progress snapshot locked repeatedly")
 def score(q):
     # Fixed unseen curriculum; candidate selection is separate from final blind test.
     out={}
@@ -85,4 +89,5 @@ if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--deadline",required=True);p.add_argument("--folder",required=True);p.add_argument("--seed",type=int,default=6553527);p.add_argument("--quick",action="store_true");a=p.parse_args()
     r=run(a.deadline,P/a.folder,a.seed,a.quick)
     print(json.dumps({k:r[k] for k in ("state","elapsed_seconds","training_episodes","batches","nav","neutral_cases","candidate_accepted","baseline_blind_total","candidate_blind_total")},ensure_ascii=False))
+
 
