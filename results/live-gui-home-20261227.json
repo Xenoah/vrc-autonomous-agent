@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-27",
+  "time_jst": "18:31–18:34",
+  "operator": "Assistant via Computer Use GUI (not autonomous Muse)",
+  "observations": [
+    {
+      "task": "distinct_world_travel",
+      "outcome": "From KAGAMI selected VRChat Home by vrchat, default group-public instance rejected, New Instance -> Invite -> Create & Join; loading then Home scenery and explicit Invite Instance toast visible",
+      "lesson": "Verify world name, author, access, loading and arrival; no public auto-join"
+    },
+    {
+      "task": "mouse_view",
+      "outcome": "First gameplay coordinate click changed camera yaw left, second click changed view right. Scene and mirror frame moved; exact aim and angle unknown.",
+      "lesson": "In gameplay pointer movement is consumed by camera look; do not treat world-space screen click as menu click. Reobserve after each motion before interacting."
+    },
+    {
+      "task": "avatar_station",
+      "outcome": "Official Home mirror and avatar thumbnail station rendered; selection not confirmed, Robot remains",
+      "lesson": "Distinguish reticle from desktop cursor and do not claim avatar change without visible result."
+    },
+    {
+      "task": "movement_taps",
+      "outcome": "W and A single taps did not produce reliably observable translation; F4 tap did not change self display",
+      "lesson": "No visible change means no success reward; do not retry continuously or emulate unsupported hold."
+    }
+  ],
+  "not_verified": [
+    "Metric camera angle or aiming",
+    "Sustained movement",
+    "Jump",
+    "Avatar change",
+    "Live autonomous control"
+  ],
+  "credit_to_muse": false
+}
