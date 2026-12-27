@@ -1,0 +1,7 @@
+# Live education/replay protocol
+1. Skydive Computer Use teacher: record current UI role, goal, actual input, predicted next state, and independently observed next state. Do not store credentials or other users' audio/screenshots.
+2. Tool replay: fresh private solo session, owner present, observe the actual game window; permit exactly one supported input, reset it, capture again. Official OSC input (https://docs.vrchat.com/docs/osc-as-input-controller) not injected into VRChat. 
+3. Grade target semantic state, not mere pixel changes. Unknown, mismatch and teacher demonstrations do not count as verified tool success. Separate totals.
+4. UI drift: role aliases with unique match, normalized visual comparison, no hard-coded menu coordinates. Unknown or ambiguous role requests another teacher demonstration; a changed picture alone cannot select a control. New layouts require validation before promotion.
+5. Current replay is restricted to QuickMenu toggle only; no live movement, automatic clicking, purchase, public interaction or voice. Movement requires independently verified neutral recovery and scene geometry.
+6. Inspect: python live_replay.py observe. To execute a single supervised menu probe when OSC is enabled and the game is visibly in a private solo gameplay scene: python live_replay.py probe-menu --private-solo --owner-present --gameplay-visible . Review the actual menu and record the semantic observation separately.

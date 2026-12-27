@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-27",
+  "operator": "Skydive / Computer Use teacher, not tool replay",
+  "observations": [
+    {"task":"Escape","predicted":"quick_menu","observed":"gameplay unchanged; menu not visible in post-input capture","grade":"unverified","lesson":"Do not reward key delivery alone."},
+    {"task":"F4","predicted":"self_view_toggled","observed":"self-view stays visible; avatar RGB animation unrelated","grade":"unverified","lesson":"Ignore animated avatar color changes."},
+    {"task":"W","predicted":"translated_forward","observed":"fixed landmarks remain aligned","grade":"unverified","lesson":"Single tap does not demonstrate sustained movement."},
+    {"task":"Mouse right-click at upper blank region","predicted":"camera pitches upward","observed":"ceiling dominates view; mirror and avatar shift down","grade":"matched","lesson":"Captured mouse movement is viewpoint input, not a UI click."},
+    {"task":"Mouse right-click in lower region","predicted":"camera pitches downward","observed":"floor and full mirror reappear","grade":"matched","lesson":"Vertical direction is observed; yaw and exact angles remain unverified."},
+    {"task":"R single tap","predicted":"action_menu","observed":"menu not visible afterward","grade":"unverified","lesson":"Held key unavailable in Windows teacher interface."}
+  ],
+  "tool_live_preflight":{"capture":"blank frame, rejected","osc_listener_9000":false,"actions_sent":0,"conclusion":"blocked before input; not a completed live replay"}
+}
