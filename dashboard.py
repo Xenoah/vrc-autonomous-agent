@@ -1,6 +1,6 @@
 """Read-only loopback dashboard for model-free VRChat training. No live control."""
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-import json,pathlib,urllib.parse,time,html
+import json,pathlib,urllib.parse,time,html,ipaddress
 from classical_agent import scenario,skill_steps,TASKS
 ROOT=pathlib.Path(__file__).parent
 PROGRESS=ROOT/"training-runs/hour-20261227-1752-r2/progress.json"
@@ -23,10 +23,22 @@ def document(data):
     # JSON is data, not executable source; escape HTML tag delimiters.
     j=json.dumps(data,ensure_ascii=False).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
     return t.replace("__INITIAL_JSON__",j)
+PRIVATE_V4=(ipaddress.ip_network("10.0.0.0/8"),ipaddress.ip_network("172.16.0.0/12"),ipaddress.ip_network("192.168.0.0/16"))
+def lan_config(ip,cidr):
+    addr=ipaddress.IPv4Address(ip);net=ipaddress.IPv4Network(cidr,strict=True)
+    if not any(addr in n and net.subnet_of(n) for n in PRIVATE_V4) or addr not in net or net.prefixlen<16 or addr in (net.network_address,net.broadcast_address):
+        raise ValueError("LAN mode requires specific RFC1918 IP and directly connected subnet")
+    return str(addr),net
+def allowed_client(host,client,bind,network):
+    hosts={bind+":8765"}
+    if bind=="127.0.0.1":hosts.add("localhost:8765")
+    try:addr=ipaddress.IPv4Address(client)
+    except ValueError:return False
+    return host in hosts and addr in network
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         # Binding and Host validation restrict access to this machine.
-        if self.headers.get("Host") not in ("127.0.0.1:8765","localhost:8765"):
+        if not allowed_client(self.headers.get("Host"),self.client_address[0],self.server.server_address[0],self.server.allowed_network):
             self.send_error(403);return
         path=urllib.parse.urlsplit(self.path)
         if path.path=="/":
@@ -40,8 +52,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
 if __name__=="__main__":
     import argparse
-    p=argparse.ArgumentParser();p.add_argument("--snapshot",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--snapshot",action="store_true");p.add_argument("--lan-ip");p.add_argument("--lan-cidr");a=p.parse_args()
     if a.snapshot:
         (ROOT/"dashboard-snapshot.html").write_text(document(snapshot()),encoding="utf-8")
-    else:ThreadingHTTPServer(("127.0.0.1",8765),Handler).serve_forever()
+    else:
+        if bool(a.lan_ip)!=bool(a.lan_cidr):p.error("LAN IP and subnet are both required")
+        bind,network=lan_config(a.lan_ip,a.lan_cidr) if a.lan_ip else ("127.0.0.1",ipaddress.ip_network("127.0.0.0/8"))
+        srv=ThreadingHTTPServer((bind,8765),Handler);srv.allowed_network=network
+        print("Read-only dashboard:",bind, "allowed subnet:",network,flush=True)
+        srv.serve_forever()
+
 
