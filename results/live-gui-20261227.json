@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-27",
+  "window": "17:57–18:01 JST",
+  "operator": "Assistant via official Computer Use GUI; not Muse policy",
+  "environment": "VRChat desktop on K16",
+  "world": "KAGAMI 65535",
+  "verified": [
+    {
+      "task": "menu_open",
+      "observed": "Esc menu visible"
+    },
+    {
+      "task": "avatar_browse",
+      "observed": "Avatar menu, Owned and Recently Used rendered; Robot applied, no alternate in lists"
+    },
+    {
+      "task": "world_browse",
+      "observed": "Worlds and current-world details rendered; correct world title"
+    },
+    {
+      "task": "private_travel",
+      "observed": "New Instance, Invite, Create & Join, loading completed at base camp"
+    },
+    {
+      "task": "map_2d",
+      "observed": "J displays 2D map / CP00 / 2449 m"
+    },
+    {
+      "task": "map_3d",
+      "observed": "P displays 3D terrain and own cyan marker; one local player"
+    },
+    {
+      "task": "map_close",
+      "observed": "J hides map and restores scene"
+    }
+  ],
+  "not_verified": [
+    "W tap: visible movement inconclusive",
+    "R tap: action menu not visibly opened",
+    "held W 250 ms: tool explicitly rejected; no held input sent",
+    "mouse look, jump, alternate avatar swap, warp, multiplayer synchronization, voice, Muse autonomous control"
+  ],
+  "privacy": "No raw screenshots, account IDs, instance identifiers, chat or voice stored.",
+  "credit_to_muse": false
+}
