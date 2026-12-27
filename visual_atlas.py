@@ -30,7 +30,7 @@ def quality(a,b):
     err=float(np.median(np.linalg.norm(proj-y,axis=1)))
     if not np.isfinite(err) or err>.012:return None
     displacement=float(np.median(np.linalg.norm(x-y,axis=1)))
-    return {"inliers":len(x),"ratio":round(len(x)/len(pairs),3),"coverage":coverage,"error_norm":round(err,5),"view_displacement":round(displacement,5)}
+    return {"inliers":len(x),"ratio":round(len(x)/len(pairs),3),"coverage":coverage,"error_norm":round(err,5),"view_displacement":round(displacement,5),"delta_norm_x":round(float(np.median(y[:,0]-x[:,0])),5),"delta_norm_y":round(float(np.median(y[:,1]-x[:,1])),5)}
 class WorldAtlas:
     def __init__(self,world,max_frames=128):
         if not world or not 2<=max_frames<=256:raise ValueError("world and bounded size required")

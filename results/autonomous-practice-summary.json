@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-27",
+  "scope": "supervised isolated desktop practice; relative visual position",
+  "observed_trials": [
+    {
+      "verified_actions": 6,
+      "actions": [
+        "forward",
+        "backward",
+        "right",
+        "left",
+        "forward",
+        "backward"
+      ],
+      "stop": "visual position ambiguous"
+    },
+    {
+      "verified_actions": 5,
+      "actions": [
+        "right",
+        "left",
+        "right",
+        "left",
+        "right"
+      ],
+      "stop": "next endpoint unverified; directional movement and neutral were observed"
+    }
+  ],
+  "total_verified_actions": 11,
+  "longest_verified_run": 6,
+  "unverified": [
+    "uncharted navigation",
+    "public operation",
+    "metric position",
+    "long-duration stability"
+  ],
+  "raw_frames_published": false
+}

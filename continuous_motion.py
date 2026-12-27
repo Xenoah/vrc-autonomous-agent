@@ -5,7 +5,7 @@ breaks in feature overlap. Tracking failure halts further input, not the observe
 import time,threading,socket,json,uuid
 import numpy as np,cv2
 from PIL import Image
-from live_replay import window,listener_matches,digital_look_packet,append,osc_string
+from live_replay import window,listener_matches,digital_look_packet,look_packet,append,osc_string
 import struct
 cv2.setNumThreads(1)
 def step_flow(a,b):
@@ -49,12 +49,12 @@ def movement_packet(direction,value):
     suffix={"forward":"MoveForward","backward":"MoveBackward","left":"MoveLeft","right":"MoveRight","jump":"Jump"}[direction]
     return osc_string("/input/"+suffix)+osc_string(",i")+struct.pack(">i",value)
 def pulse(direction,kind="look",duration=None,admit=None):
-    if kind not in ("look","move","compound","step_jump"):raise ValueError("bad kind")
-    if kind in ("look","compound") and direction not in ("left","right"):raise ValueError("bad direction")
+    if kind not in ("look","fine_look","move","compound","step_jump"):raise ValueError("bad kind")
+    if kind in ("look","fine_look","compound") and direction not in ("left","right"):raise ValueError("bad direction")
     if kind=="step_jump" and direction!="forward":raise ValueError("bounded forward jump only")
     if kind=="move" and direction not in ("forward","backward","left","right","jump"):raise ValueError("bad movement")
     if duration is None:duration=.075 if kind=="look" else .10
-    if not .05<=duration<=.20 or (kind in ("look","compound") and duration>.10) or (direction=="jump" and duration>.10) or (kind=="step_jump" and duration>.20):raise ValueError("bounded pulse duration")
+    if not (.020 if kind=="fine_look" else .05)<=duration<=.20 or (kind in ("look","fine_look","compound") and duration>.10) or (direction=="jump" and duration>.10) or (kind=="step_jump" and duration>.20):raise ValueError("bounded pulse duration")
     from windows_capture import WindowsCapture
     hwnd,pid=window()
     if not listener_matches(pid):raise RuntimeError("OSC unavailable")
@@ -80,6 +80,7 @@ def pulse(direction,kind="look",duration=None,admit=None):
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:
             def packets(v):
                 if kind=="look":return [digital_look_packet(direction,v)]
+                if kind=="fine_look":return [digital_look_packet(direction,v)]
                 if kind=="move":return [movement_packet(direction,v)]
                 if kind=="step_jump":return [movement_packet("forward",v),movement_packet("jump",v)]
                 run=osc_string("/input/Run")+osc_string(",i")+struct.pack(">i",v)

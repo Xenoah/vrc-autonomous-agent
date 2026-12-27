@@ -3,7 +3,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import json,pathlib,urllib.parse,time,html,ipaddress
 from classical_agent import scenario,skill_steps,TASKS
 from map_preview import summarize as map_summary,feature_payload,cloud_preview,vision_preview
-ROOT=pathlib.Path(__file__).parent
+ROOT=pathlib.Path(__file__).resolve().parent
 PROGRESS=ROOT/"training-runs/hour-20261227-1752-r2/progress.json"
 def read_progress():
     try:
@@ -46,8 +46,16 @@ def agent_summary():
         if not 0<=age<=86400:return {"state":"NO_RECENT_CHECK","live_motion_authorized":False}
         return {"state":d.get("state","WAIT_HANDOFF"),"base_ready_at_check":d.get("base_ready") is True,"age_s":round(age,1),"live_motion_authorized":False,"input_sent":False}
     except (OSError,ValueError,TypeError):return {"state":"NO_RECENT_CHECK","live_motion_authorized":False}
+def autonomy_summary():
+    try:
+        d=json.loads((ROOT/'training-runs'/'autonomy-status.json').read_text(encoding='utf-8'))
+        age=time.time()-float(d['updated'])
+        state=d.get('state','UNKNOWN')
+        if age<0 or (state in ('RUNNING','TEACHING') and age>25):state='STALE'
+        return {'state':state,'verified_steps':d.get('verified_steps',0),'last_action':d.get('last_action'),'reason':d.get('reason'),'age_s':round(age,1)}
+    except (OSError,ValueError,TypeError,KeyError):return {'state':'NOT_STARTED','verified_steps':0}
 def snapshot():
-    return {"version":"0.12.0","agent":agent_summary(),"live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
+    return {"version":"0.12.0","agent":agent_summary(),"autonomy":autonomy_summary(),"live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
 def document(data):
     t=(ROOT/"dashboard.html").read_text(encoding="utf-8-sig")
     # JSON is data, not executable source; escape HTML tag delimiters.
@@ -78,7 +86,9 @@ class Handler(BaseHTTPRequestHandler):
         elif path.path=="/api/map":
             self.output(json.dumps(map_summary(),ensure_ascii=False).encode(),"application/json")
         elif path.path=="/api/cloud":
-            self.output(json.dumps(cloud_preview(),ensure_ascii=False).encode(),"application/json")
+            payload=cloud_preview(ROOT/"training-runs");payload["protocol"]="cloud-v2";self.output(json.dumps(payload,ensure_ascii=False).encode(),"application/json")
+        elif path.path=="/api/autonomy":
+            self.output(json.dumps(autonomy_summary()).encode(),"application/json")
         elif path.path=="/api/agent":
             self.output(json.dumps(agent_summary()).encode(),"application/json")
         elif path.path=="/api/vision":
@@ -91,7 +101,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.output(json.dumps(result).encode(),"application/json")
             except (ValueError,OSError,KeyError,IndexError,TypeError):self.send_error(400)
         elif path.path=="/api/state":
-            self.output(json.dumps({"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"live_motion":False},ensure_ascii=False).encode(),"application/json")
+            self.output(json.dumps({"autonomy":autonomy_summary(),"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"live_motion":False},ensure_ascii=False).encode(),"application/json")
         else:self.send_error(404)
     def do_POST(self):self.send_error(405)
     def output(self,body,mode):
