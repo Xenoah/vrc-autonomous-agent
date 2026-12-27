@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-27",
+  "time_jst": "18:17–18:19",
+  "operator": "Assistant via Computer Use GUI (not autonomous Muse)",
+  "observations": [
+    {
+      "task": "world_search",
+      "input": "KAGAMI 65535",
+      "outcome": "Search results appear, fuzzy matches unrelated; intended world not visible in first result screen",
+      "lesson": "Never accept first search result by position; compare title and creator"
+    },
+    {
+      "task": "world_identity",
+      "outcome": "Recently Visited matching world opens correct public title and author",
+      "lesson": "Use exact confirmed detail; title is not instance identity"
+    },
+    {
+      "task": "instance_identity",
+      "outcome": "Details initially auto-selected a different public instance; chose the Invite row marked YOU ARE HERE, 1/32 and confirmed current instance",
+      "lesson": "Verify current instance access and player count after list refresh; no automatic join"
+    },
+    {
+      "task": "back_navigation",
+      "outcome": "Visible back arrow returns to the retained search result list"
+    },
+    {
+      "task": "avatar_guard",
+      "outcome": "Explore Avatars routes to a shop with priced products; returned to Avatars without purchase",
+      "lesson": "No free/owned alternative confirmed; do not purchase or change blindly"
+    }
+  ],
+  "not_verified": [
+    "Esc close at this UI state",
+    "Mouse-look",
+    "Sustained input",
+    "Avatar swap"
+  ],
+  "credit_to_muse": false
+}
