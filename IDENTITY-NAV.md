@@ -32,3 +32,10 @@ displays place IDs, anonymous topology, feature counts and status, never raw fra
 - Offline tests include injected lost frames during execution, persistent blank frames,
   mismatch and alternate direction, timeout, contradictory prior and noncenter resume.
   Real in-game complete visual loss and recovery remain unverified.
+
+For a recovered endpoint after lost observations, a known landmark outside the
+predicted source/known outgoing transition set is relocalization only, not verified
+movement. The prior pose and pending command remain checkpointed; no new input,
+edge, or offset is committed until a teacher re-anchors. This includes a known
+but unexpected destination after a possible warp. A same-region or known expected
+endpoint is still not proof against a warp to identical imagery.

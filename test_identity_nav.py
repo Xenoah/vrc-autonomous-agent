@@ -157,4 +157,42 @@ class IdentityNavTests(unittest.TestCase):
             path=Path(folder)/'atlas.npz';m.save(path,'epoch')
             r=explore(Live(),30,1,path,resume=True)
         self.assertEqual(r['state'],'REVIEW')
+
+    def test_unexpected_known_warp_does_not_commit_edge_or_offset(self):
+        m=PatternMap();a=m.add([self.a]*3);b=m.add([self.b]*3,a)
+        cview=(self.p+np.float32([0,.075]),self.d)
+        c=m.add([cview]*3,a);m.edges.append([a,b,'right'])
+        m.checkpoint={'origin':[a],'node':a,'offset':[0,0],'pending':None,'attempts':[],'blocked':[]}
+        calls=[]
+        class Live:
+            epoch='epoch'
+            def admit(self):return True
+            def action(self,a,d):
+                calls.append(a)
+                return {'actual':'move_'+a+'_visual','stop':True,'tracking_coverage':1,'max_missing_pairs':0},None
+        with tempfile.TemporaryDirectory() as folder,patch('identity_nav.publish_status'):
+            path=Path(folder)/'atlas.npz';m.save(path,'epoch')
+            with patch('identity_nav.sample',side_effect=[[self.a]*3,[self.a]*3,ValueError('warp'),[cview]*3]):
+                r=explore(Live(),30,2,path,resume=True)
+            restored=PatternMap.load(path,'epoch')
+            self.assertEqual(r['state'],'REVIEW')
+            self.assertEqual(r['verified_steps'],0);self.assertEqual(r['command_offset'],[0,0])
+            self.assertEqual(r['predicted_offset'],[1,0]);self.assertTrue(r['unverified_relocalization'])
+            self.assertEqual(calls,['right']);self.assertEqual(restored.edges,[[a,b,'right']])
+            self.assertEqual(restored.checkpoint['pending'],[1,0])
+    def test_expected_known_endpoint_recovery_can_continue(self):
+        m=PatternMap();a=m.add([self.a]*3);b=m.add([self.b]*3,a)
+        m.edges.append([a,b,'right'])
+        m.checkpoint={'origin':[a],'node':a,'offset':[0,0],'pending':None,'attempts':[],'blocked':[]}
+        class Live:
+            epoch='epoch'
+            def admit(self):return True
+            def action(self,a,d):
+                return {'actual':'move_'+a+'_visual','stop':True,'tracking_coverage':1,'max_missing_pairs':0},None
+        with tempfile.TemporaryDirectory() as folder,patch('identity_nav.publish_status'):
+            path=Path(folder)/'atlas.npz';m.save(path,'epoch')
+            with patch('identity_nav.sample',side_effect=[[self.a]*3,[self.a]*3,ValueError('lost'),[self.b]*3]):
+                r=explore(Live(),30,1,path,resume=True)
+            self.assertEqual(r['state'],'COMPLETE');self.assertEqual(r['verified_steps'],1)
+            self.assertEqual(r['command_offset'],[1,0]);self.assertFalse(r['unverified_relocalization'])
 if __name__=='__main__':unittest.main()

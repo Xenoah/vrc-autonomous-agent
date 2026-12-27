@@ -217,13 +217,14 @@ def explore(live,seconds,steps,path,resume=False):
     atlas=PatternMap.load(path,live.epoch) if resume else PatternMap()
     if not resume and path.exists():raise FileExistsError('preserve previous session map; use new session file')
     rows=[];recoveries=0;micro_steps=0;closures=0;collisions=0;attempts={};blocked=set()
-    origin=[];offset=(0,0);node=None;started_in_region=False;predicted=None
+    origin=[];offset=(0,0);node=None;started_in_region=False;predicted=None;unverified_relocalization=False
     def outcome(state,reason):
         return {'state':state,'reason':reason,'requested_steps':steps,'verified_steps':len(rows),
                 'places':len(atlas.places),'feature_ids':atlas.serial,'recovered':recoveries,
                 'same_region_steps':micro_steps,'known_place_returns':closures,'blocked_candidates':collisions,
                 'started_in_region':started_in_region,'actions':rows,'command_offset':list(offset),
-                'predicted_offset':list(predicted) if predicted is not None else None,'metric':False}
+                'predicted_offset':list(predicted) if predicted is not None else None,
+                'unverified_relocalization':unverified_relocalization,'metric':False}
     def checkpoint(pending=None):
         atlas.checkpoint={'origin':origin,'node':node,'offset':list(offset),'pending':list(pending) if pending is not None else None,
                           'attempts':[[n,a,c] for (n,a),c in attempts.items()],
@@ -286,11 +287,15 @@ def explore(live,seconds,steps,path,resume=False):
         r,_=live.action(a,.2)
         motion_ok=verified(r,a)
         after=safe_sample(live)
+        endpoint_recovered=False
         # If immediate capture lost, recover the visual feedback without issuing new movement.
         if not after or not consistent(after) or not in_envelope(atlas,after,origin):
             found=recover(preferred,lambda v,h:in_envelope(atlas,v,origin))
             if not found:return outcome('REVIEW','endpoint lost; pending command retained')
-            _,after=found
+            recovered_node,after=found;endpoint_recovered=True
+            if not set(member_ids(recovered_node))<=preferred:
+                unverified_relocalization=True
+                return outcome('REVIEW','relocalized at unexpected place; transition unknown, pending command retained')
         if not motion_ok:
             if blocked_feedback(before,after,r):
                 collisions+=1;blocked.add((node,a));predicted=None;checkpoint()
@@ -306,8 +311,12 @@ def explore(live,seconds,steps,path,resume=False):
             else:target=region_vote(atlas,after,preferred)
             if target is None:
                 found=recover(preferred,lambda v,h:in_envelope(atlas,v,origin))
-                if found:target,after=found;was_known=not target.startswith('region:')
+                if found:
+                    target,after=found;endpoint_recovered=True;was_known=not target.startswith('region:')
         if target is None:return outcome('REVIEW','endpoint ambiguous after recovery')
+        if endpoint_recovered and not set(member_ids(target))<=preferred:
+            unverified_relocalization=True
+            return outcome('REVIEW','relocalized at unexpected place; transition unknown, pending command retained')
         if target==node or target.startswith('region:') or node.startswith('region:'):micro_steps+=1
         else:
             if was_known:closures+=1
