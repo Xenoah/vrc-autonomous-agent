@@ -13,9 +13,9 @@ def label(item):
     else:text+=" \u5019\u88dc"
     if item.get("tracked"):text+=" \u8ffd\u5f93"
     return text,COLORS.get(kind,COLORS["unknown"])
-def header(fps,ocr_enabled,semantic,atlas):
+def header(fps,ocr_enabled,semantic,atlas,ad_filter=True):
     fps=max(0,float(fps)) if isinstance(fps,(int,float)) and math.isfinite(fps) else 0
-    return f"LIVE  {fps:.1f} FPS  |  OCR {('ON' if ocr_enabled else '\u5f85\u6a5f')}  |  \u5e83\u544a\u9664\u5916 ON  |  MAP {atlas}"
+    return f"LIVE  {fps:.1f} FPS  |  OCR {('ON' if ocr_enabled else '\u5f85\u6a5f')}  |  \u5e83\u544a\u9664\u5916 {('ON' if ad_filter else 'OFF')}  |  MAP {atlas}"
 def label_position(x,y,X,Y,w,h,text_width,text_height):
     # Filled label goes above box; when clipped, keep it inside viewport.
     lx=max(0,min(x,w-text_width-12));ly=y-text_height-8

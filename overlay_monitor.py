@@ -42,7 +42,9 @@ def pose_estimate(a,b):
         return {"translation_unit":np.round(-R.T@t,4).tolist(),"rotation_matrix":np.round(R.T,5).tolist(),"points":d["point_count"],"quality_px":d["median_reprojection_px"],"metric":False,"fov_assumed":90}
     except (ValueError,cv2.error):return None
 class Observer:
-    def __init__(self,hwnd,semantic=False,atlas=None,sign_registry=None,fast_detector=False):
+    def __init__(self,hwnd,semantic=False,atlas=None,sign_registry=None,fast_detector=False,local_only=False,ad_filter=True):
+        if local_only and (semantic or atlas or sign_registry):raise ValueError("public local-only mode disables semantic, atlas and registry")
+        self.local_only=local_only;self.ad_filter=ad_filter;self.structure={"lines":[],"vanishing":None};self.last_structure=0.;self.structure_ms=None
         self.hwnd=hwnd;self.lock=threading.Lock();self.latest={"state":"WAIT","points":[]};self.prev=None;self.key=None;self.last=0;self.last_pose=0;self.rate=15;self.next_due=0.;self.recovery=Recovery();self.count=0;self.last_write=0;self.closed=False;self.semantic=SemanticWorker(infer=lambda rgb:__import__("semantic_perception").inspect(rgb,verified_sign=sign_registry.verify if sign_registry else None,exclude_hud=True,include_masks=True)) if semantic else None;self.revision=0;self.size=None;self.stable=0;self.atlas=atlas;self.last_atlas=0;self.atlas_state="WAIT" if atlas else "OFF";self.audit_active=False;self.audit_count=0;self.audit_leaks=0;self.audit_ui={};self.audit_times=[];self.sign_registry=sign_registry;self.sign_boxes=[];self.sign_ref=None;self.sign_rev=-1;self.last_sign=0;self.last_fallback=0;self.sample_times=deque(maxlen=30);self.ewma_ms=15.;self.fast=None;self.landmark_worker=None;self.atlas_worker=None
         from perception_workers import LandmarkWorker,AtlasWorker
         if sign_registry:self.landmark_worker=LandmarkWorker(sign_registry)
@@ -52,6 +54,10 @@ class Observer:
             self.fast=FastWorker(FastDetector())
     def process(self,frame):
         now=time.monotonic()
+        if self.local_only and ctypes.windll.user32.GetForegroundWindow()!=self.hwnd:
+            self.prev=None;self.key=None;self.revision+=1;self.stable=0
+            with self.lock:self.latest={"state":"PAUSED","points":[]}
+            return
         if now+.002<self.next_due:return
         self.next_due=max(now-1/self.rate,self.next_due)+1/self.rate if self.next_due else now+1/self.rate
         if self.next_due<now:self.next_due=now+1/self.rate
@@ -67,8 +73,11 @@ class Observer:
         f=step_flow(self.prev,a) if self.prev is not None and len(pts)>=20 else None
         valid=len(pts)>=20 and (self.prev is None or f is not None)
         motion=bool(f and(abs(f[0])>.8 or abs(f[1])>.8))
-        self.rate=(30 if self.ewma_ms<22 else 15) if motion else 15
+        self.rate=(30 if self.ewma_ms<22 else 15) if motion else (20 if self.local_only and not self.ad_filter and self.ewma_ms<20 else 15)
         self.stable=self.stable+1 if valid and not motion else 0
+        if now-self.last_structure>=(.10 if motion else .25):
+            from structural_lines import detect_structure
+            st=time.perf_counter();self.structure=detect_structure(a) if valid else {"lines":[],"vanishing":None};self.structure_ms=round((time.perf_counter()-st)*1000,2);self.last_structure=now
         boxes=[];semantic_state="disabled"
         if self.semantic:
             if self.stable>=3:self.semantic.submit(rgb,a,self.count,self.revision)
@@ -77,8 +86,8 @@ class Observer:
 
         # Advertisement classifications stay as ephemeral exclusion masks; never draw/read them.
         from semantic_perception import overlap
-        ad_masks=[b["box"] for b in boxes if b.get("kind")=="advertisement"]
-        boxes=[b for b in boxes if b.get("kind")!="advertisement"]
+        ad_masks=[b["box"] for b in boxes if b.get("kind")=="advertisement"] if self.ad_filter else []
+        if self.ad_filter:boxes=[b for b in boxes if b.get("kind")!="advertisement"]
         fast_ms=None
         if self.fast and valid:
             self.fast.submit(rgb,a,self.revision);fast_boxes,fast_ms=self.fast.current(a,self.revision)
@@ -107,8 +116,8 @@ class Observer:
         elapsed=(time.perf_counter()-t0)*1000;self.ewma_ms=.85*self.ewma_ms+.15*elapsed
         data={"state":state["state"],"points":pts,"count":len(pts),"flow_px":list(f[:2]) if f else None,
             "track_inliers":f[2] if f else 0,"sample_fps":self.rate,"actual_fps":round(actual_fps,2),"ocr_enabled":bool(self.sign_registry and self.sign_registry.rows),"fast_ms":fast_ms,"sign_ms":sign_ms,"atlas_ms":atlas_ms,"pose":pose,"metric":False,"captured_window_only":True,
-            "processing_ms":round(elapsed,3),"updated":time.time(),"frame_id":self.count,"viewport_revision":self.revision,"viewport":list(self.size),"detections":boxes,"semantic_state":semantic_state,"atlas_state":self.atlas_state,"known_sign_count":sum(k.get("kind")=="navigation_sign" for k in known),"known_object_count":sum(k.get("kind")!="navigation_sign" for k in known),"audit_samples":self.audit_count,"audit_marker_leaks":self.audit_leaks}
-        if now-self.last_write>=.5:
+            "structure":self.structure,"structure_ms":self.structure_ms,"processing_ms":round(elapsed,3),"updated":time.time(),"frame_id":self.count,"viewport_revision":self.revision,"viewport":list(self.size),"detections":boxes,"semantic_state":semantic_state,"atlas_state":self.atlas_state,"known_sign_count":sum(k.get("kind")=="navigation_sign" for k in known),"known_object_count":sum(k.get("kind")!="navigation_sign" for k in known),"audit_samples":self.audit_count,"audit_marker_leaks":self.audit_leaks}
+        if not self.local_only and now-self.last_write>=.5:
             ROOT.mkdir(exist_ok=True)
             tmp=STATUS.with_suffix(".tmp")
             try:tmp.write_text(json.dumps(data),encoding="utf-8");tmp.replace(STATUS);self.last_write=now
@@ -120,7 +129,7 @@ class Observer:
         cap=WindowsCapture(window_hwnd=self.hwnd,cursor_capture=False,draw_border=True,secondary_window=False,minimum_update_interval=33)
         @cap.event
         def on_frame_arrived(frame,control):
-            if STOP.exists():self.closed=True;control.stop();return
+            if STOP.exists() or (ROOT/"agent-stop.flag").exists():self.closed=True;control.stop();return
             try:self.process(frame)
             except Exception:self.closed=True;control.stop()
         @cap.event
@@ -183,12 +192,20 @@ def overlay(hwnd,observer,audit=False):
                 canvas.create_text(lx+5,ly+2,text=text,anchor="nw",fill="#081018",font=font)
             for x,y in d.get("points",[]):
                 cx=x*w;cy=y*h;canvas.create_oval(cx-1.5,cy-1.5,cx+1.5,cy+1.5,outline="#70f1dc",width=1)
-            head=display_header(d.get("actual_fps",0),d.get("ocr_enabled",False),d.get("semantic_state"),d.get("atlas_state","OFF"))
+            st=d.get("structure",{})
+            for x,y,X,Y,k in st.get("lines",[]):
+                color={"horizontal":"#ffc66d","vertical":"#9aaaff","converging":"#48cfe0"}.get(k,"#48cfe0")
+                canvas.create_line(x*w,y*h,X*w,Y*h,fill=color,width=1)
+            vp=st.get("vanishing")
+            if vp:
+                vx,vy=vp["x"]*w,vp["y"]*h;canvas.create_oval(vx-8,vy-8,vx+8,vy+8,outline="#ffcf6a",width=2);canvas.create_text(vx+10,vy,text="VP HINT",anchor="w",fill="#ffcf6a",font=smallfont)
+            head=display_header(d.get("actual_fps",0),d.get("ocr_enabled",False),d.get("semantic_state"),d.get("atlas_state","OFF"),observer.ad_filter)
+            if observer.local_only:head+=" | LOCAL ONLY"
             tw=font.measure(head);th=font.metrics("linespace")
             canvas.create_rectangle(12,36,min(w-4,tw+38),th+54,fill="#111827",outline="#111827")
             canvas.create_oval(22,46,32,56,fill="#00e5ff",outline="")
             canvas.create_text(40,40,text=head,anchor="nw",fill="#ffffff",font=font)
-            status=f"{d.get('state','WAIT')} | SEM {d.get('semantic_state','disabled')} | KP {d.get('count',0)} | {d.get('processing_ms',0)} ms | FAST {d.get('fast_ms') or 'OFF'} ms"
+            status=f"{d.get('state','WAIT')} | SEM {d.get('semantic_state','disabled')} | KP {d.get('count',0)} | {d.get('processing_ms',0)} ms | FAST {d.get('fast_ms') or 'OFF'} ms | LINE {d.get('structure_ms') or 'OFF'} ms"
             canvas.create_rectangle(12,h-31,min(w-4,smallfont.measure(status)+26),h-8,fill="#111827",outline="")
             canvas.create_text(18,h-28,text=status,anchor="nw",fill="#70f1dc",font=smallfont)
             if audit:
@@ -208,7 +225,9 @@ def overlay(hwnd,observer,audit=False):
         root.after(33,tick)
     root.after(100,tick);root.mainloop()
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--seconds",type=int,default=6);p.add_argument("--overlay",action="store_true");p.add_argument("--audit-isolation",action="store_true",help="temporary visual checker test");p.add_argument("--fast-detector",action="store_true",help="Optional local CPU detector");p.add_argument("--semantic",action="store_true",help="Use only an already-running local VLM; no startup");p.add_argument("--atlas-world",help="Explicit exact private world key; no cross-world lookup");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--seconds",type=int,default=6);p.add_argument("--overlay",action="store_true");p.add_argument("--audit-isolation",action="store_true",help="temporary visual checker test");p.add_argument("--fast-detector",action="store_true",help="Optional local CPU detector");p.add_argument("--semantic",action="store_true",help="Use only an already-running local VLM; no startup");p.add_argument("--atlas-world",help="Explicit exact private world key; no cross-world lookup");p.add_argument("--no-ad-filter",action="store_true");p.add_argument("--local-display-only",action="store_true");p.add_argument("--until-game-exit",action="store_true");a=p.parse_args()
+    if a.local_display_only and (a.semantic or a.atlas_world or a.audit_isolation):p.error("local display only excludes VLM, atlas, audit")
+    if a.until_game_exit and not(a.overlay and a.local_display_only):p.error("continuous mode requires local display only")
     if not 1<=a.seconds<=300:raise ValueError("bounded observation")
     if STOP.exists():raise RuntimeError("stop flag set; remove it explicitly to resume")
     atlas=None;sign_registry=None
@@ -218,14 +237,18 @@ if __name__=="__main__":
         if atlas is None:raise ValueError("no recorded map for exact world key")
         from sign_registry import SignRegistry
         sign_registry=SignRegistry(a.atlas_world)
-    hwnd,_=window();o=Observer(hwnd,semantic=a.semantic,atlas=atlas,sign_registry=sign_registry,fast_detector=a.fast_detector);cap,ctrl=o.start()
+    hwnd,_=window();o=Observer(hwnd,semantic=a.semantic,atlas=atlas,sign_registry=sign_registry,fast_detector=a.fast_detector,local_only=a.local_display_only,ad_filter=not a.no_ad_filter);cap,ctrl=o.start()
     try:
         if a.overlay:
-            timer=threading.Timer(a.seconds,lambda:setattr(o,"closed",True));timer.daemon=True;timer.start();overlay(hwnd,o,audit=a.audit_isolation)
+            if not a.until_game_exit:
+                timer=threading.Timer(a.seconds,lambda:setattr(o,"closed",True));timer.daemon=True;timer.start()
+            overlay(hwnd,o,audit=a.audit_isolation)
         else:
             deadline=time.monotonic()+a.seconds
             while not o.closed and time.monotonic()<deadline:time.sleep(.1)
     finally:
         ctrl.stop();ctrl.wait()
+    if a.local_display_only:
+        print(json.dumps({"samples":o.count,"input_sent":False,"local_only":True,"status_saved":False}));raise SystemExit(0)
     with o.lock:d=o.latest.copy()
     d.pop("points",None);d.pop("detections",None);print(json.dumps({"samples":o.count,"last":d,"input_sent":False,"overlay_mode":a.overlay,"isolation_audit":o.audit_ui,"marker_samples":o.audit_count,"marker_leaks":o.audit_leaks}))
