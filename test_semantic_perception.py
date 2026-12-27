@@ -9,6 +9,23 @@ class SemanticTest(unittest.TestCase):
     def test_ad_gate_and_shape(self):
         d=boxes({"detections":[{"kind":"advertisement","box":[.1,.1,.5,.5],"confidence":.5},{"kind":"navigation_sign","box":[.2,.2,.4,.4],"confidence":.99},{"kind":"navigation_sign","box":[.7,.2,.9,.4],"confidence":.99},{"kind":"avatar","box":[0,0,1,1],"confidence":.7},{"kind":"obstacle","box":[0,0,2,1],"confidence":1}]})
         self.assertEqual(len(ocr_regions(d)),1);self.assertEqual(d[-1]["kind"],"unknown")
+    def test_native_grounding(self):
+        d=boxes({"detections":[["avatar",200,300,450,850,"clear"],["advertisement",500,0,800,200,"uncertain"],["navigation_sign",550,10,700,100,"clear"],["navigation_sign",10,10,100,100,"clear"],["obstacle",0,0,1200,500,"clear"]]})
+        self.assertEqual(len(d),4);self.assertEqual(d[0]["box"],[.2,.3,.45,.85]);self.assertIsNone(d[0]["confidence"]);self.assertEqual(len(ocr_regions(d)),0);self.assertEqual(len(ocr_regions(d,True)),1)
+    def test_compact_grounding(self):
+        d=boxes({"avatar":[350,350,450,650],"navigation_sign":[50,50,150,200],"advertisement":[750,50,900,200],"obstacle":[]})
+        self.assertEqual(len(d),3);self.assertEqual(len(ocr_regions(d)),0);self.assertEqual(len(ocr_regions(d,True)),1)
+        self.assertIsNone(next(x for x in d if x["kind"]=="avatar")["confidence"])
+    def test_vlm_ocr_requires_independent_verification(self):
+        im=np.zeros((240,320,3),dtype=np.uint8);b=Fake([]);b._chat=lambda *a,**k:json.dumps({"navigation_sign":[100,100,500,300],"advertisement":[650,100,950,300]})
+        calls=[]
+        def ocr(im,lang):calls.append(im.size);return ["EXIT"]
+        inspect(im,b,ocr,"en-US")
+        self.assertEqual(calls,[])
+        inspect(im,b,ocr,"en-US",verified_sign=lambda crop:False)
+        self.assertEqual(calls,[])
+        out=inspect(im,b,ocr,"en-US",verified_sign=lambda crop:True)
+        self.assertEqual(len(calls),1);self.assertEqual(next(x for x in out if x["kind"]=="navigation_sign")["cues"],["exit"])
     def test_cues(self):
         self.assertEqual(cue(["EXIT"]),["exit"])
         self.assertEqual(cue(["\u51fa \u53e3"]),["exit"])

@@ -29,8 +29,8 @@ def pose_estimate(a,b):
         return {"translation_unit":np.round(-R.T@t,4).tolist(),"rotation_matrix":np.round(R.T,5).tolist(),"points":d["point_count"],"quality_px":d["median_reprojection_px"],"metric":False,"fov_assumed":90}
     except (ValueError,cv2.error):return None
 class Observer:
-    def __init__(self,hwnd,semantic=False,atlas=None):
-        self.hwnd=hwnd;self.lock=threading.Lock();self.latest={"state":"WAIT","points":[]};self.prev=None;self.key=None;self.last=0;self.last_pose=0;self.rate=5;self.recovery=Recovery();self.count=0;self.last_write=0;self.closed=False;self.semantic=SemanticWorker() if semantic else None;self.revision=0;self.size=None;self.stable=0;self.atlas=atlas;self.last_atlas=0;self.atlas_state="WAIT" if atlas else "OFF"
+    def __init__(self,hwnd,semantic=False,atlas=None,sign_registry=None):
+        self.hwnd=hwnd;self.lock=threading.Lock();self.latest={"state":"WAIT","points":[]};self.prev=None;self.key=None;self.last=0;self.last_pose=0;self.rate=5;self.recovery=Recovery();self.count=0;self.last_write=0;self.closed=False;self.semantic=SemanticWorker(infer=lambda rgb:__import__("semantic_perception").inspect(rgb,verified_sign=sign_registry.verify if sign_registry else None)) if semantic else None;self.revision=0;self.size=None;self.stable=0;self.atlas=atlas;self.last_atlas=0;self.atlas_state="WAIT" if atlas else "OFF"
     def process(self,frame):
         now=time.monotonic()
         if now-self.last<1/self.rate:return
@@ -127,7 +127,7 @@ def overlay(hwnd,observer):
             for item in d.get("detections",[]):
                 x,y,X,Y=item["box"];kind=item["kind"];color=colors.get(kind,"#aaaaaa")
                 canvas.create_rectangle(x*w,y*h,X*w,Y*h,outline=color,width=2,dash=(4,3) if kind=="unknown" else ())
-                label=kind.upper()+" "+str(round(item["confidence"]*100))+"% ("+("tracked" if item.get("tracked") else "hint")+")"
+                label=kind.upper()+(" "+str(round(item["confidence"]*100))+"%" if item.get("confidence") is not None else " AI?")+" ("+("tracked" if item.get("tracked") else "hint")+")"
                 if item.get("cues"):label+=" / "+", ".join(item["cues"])
                 canvas.create_text(x*w+3,max(10,y*h-11),text=label,anchor="w",fill=color,font=("Consolas",11,"bold"))
 
@@ -143,12 +143,14 @@ if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--seconds",type=int,default=6);p.add_argument("--overlay",action="store_true");p.add_argument("--semantic",action="store_true",help="Use only an already-running local VLM; no startup");p.add_argument("--atlas-world",help="Explicit exact private world key; no cross-world lookup");a=p.parse_args()
     if not 1<=a.seconds<=300:raise ValueError("bounded observation")
     if STOP.exists():raise RuntimeError("stop flag set; remove it explicitly to resume")
-    atlas=None
+    atlas=None;sign_registry=None
     if a.atlas_world:
         from visual_atlas import load_atlases
         atlas=load_atlases().get(a.atlas_world)
         if atlas is None:raise ValueError("no recorded map for exact world key")
-    hwnd,_=window();o=Observer(hwnd,semantic=a.semantic,atlas=atlas);cap,ctrl=o.start()
+        from sign_registry import SignRegistry
+        sign_registry=SignRegistry(a.atlas_world)
+    hwnd,_=window();o=Observer(hwnd,semantic=a.semantic,atlas=atlas,sign_registry=sign_registry);cap,ctrl=o.start()
     try:
         if a.overlay:
             timer=threading.Timer(a.seconds,lambda:setattr(o,"closed",True));timer.daemon=True;timer.start();overlay(hwnd,o)

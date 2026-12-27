@@ -38,8 +38,16 @@ def evidence_list():
             evidence.extend([{"task":x.get("task",""),"result":x.get("observed",x.get("outcome","")),"lesson":x.get("lesson","")} for x in obj.get("verified",obj.get("observations",[]))])
         except (FileNotFoundError,PermissionError,ValueError):pass
     return evidence
+def agent_summary():
+    try:
+        p=ROOT/"training-runs"/"agent-readiness.json"
+        age=time.time()-p.stat().st_mtime
+        d=json.loads(p.read_text(encoding="utf-8"))
+        if not 0<=age<=86400:return {"state":"NO_RECENT_CHECK","live_motion_authorized":False}
+        return {"state":d.get("state","WAIT_HANDOFF"),"base_ready_at_check":d.get("base_ready") is True,"age_s":round(age,1),"live_motion_authorized":False,"input_sent":False}
+    except (OSError,ValueError,TypeError):return {"state":"NO_RECENT_CHECK","live_motion_authorized":False}
 def snapshot():
-    return {"version":"0.9.0","live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
+    return {"version":"0.12.0","agent":agent_summary(),"live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
 def document(data):
     t=(ROOT/"dashboard.html").read_text(encoding="utf-8-sig")
     # JSON is data, not executable source; escape HTML tag delimiters.
@@ -71,6 +79,8 @@ class Handler(BaseHTTPRequestHandler):
             self.output(json.dumps(map_summary(),ensure_ascii=False).encode(),"application/json")
         elif path.path=="/api/cloud":
             self.output(json.dumps(cloud_preview(),ensure_ascii=False).encode(),"application/json")
+        elif path.path=="/api/agent":
+            self.output(json.dumps(agent_summary()).encode(),"application/json")
         elif path.path=="/api/vision":
             self.output(json.dumps(vision_preview(),allow_nan=False).encode(),"application/json")
         elif path.path=="/api/features":

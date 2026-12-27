@@ -48,7 +48,7 @@ def movement_packet(direction,value):
     if direction not in ("forward","backward","left","right","jump") or type(value)!=int or value not in (0,1):raise ValueError("invalid movement")
     suffix={"forward":"MoveForward","backward":"MoveBackward","left":"MoveLeft","right":"MoveRight","jump":"Jump"}[direction]
     return osc_string("/input/"+suffix)+osc_string(",i")+struct.pack(">i",value)
-def pulse(direction,kind="look",duration=None):
+def pulse(direction,kind="look",duration=None,admit=None):
     if kind not in ("look","move","compound"):raise ValueError("bad kind")
     if kind in ("look","compound") and direction not in ("left","right"):raise ValueError("bad direction")
     if kind=="move" and direction not in ("forward","backward","left","right","jump"):raise ValueError("bad movement")
@@ -75,6 +75,7 @@ def pulse(direction,kind="look",duration=None):
     ctrl=cap.start_free_threaded();t0=time.monotonic()
     try:
         if not ready.wait(3) or error or closed.is_set() or len(images)<4:raise RuntimeError("capture not ready")
+        if admit is not None and admit() is not True:raise RuntimeError("fresh handoff lost before pulse")
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:
             def packets(v):
                 if kind=="look":return [digital_look_packet(direction,v)]
@@ -92,7 +93,9 @@ def pulse(direction,kind="look",duration=None):
             watchdog=threading.Timer(duration+.12,safety_release);watchdog.daemon=True
             for _ in range(3):send(0)
             start=time.monotonic()
-            try:watchdog.start();send(1);time.sleep(duration)
+            try:
+                if admit is not None and admit() is not True:raise RuntimeError("fresh handoff lost before positive input")
+                watchdog.start();send(1);time.sleep(duration)
             finally:
                 for _ in range(5):send(0);time.sleep(.025)
             end=time.monotonic()
