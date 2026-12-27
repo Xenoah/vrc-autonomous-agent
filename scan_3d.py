@@ -55,7 +55,7 @@ def reconstruct(a,b,K,descriptors=None):
     if descriptors is not None:result["point_descriptors"]=descriptors[source_indices[valid]].tolist()
     return result
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--direction",choices=("left","right"),default="right")
+    p=argparse.ArgumentParser();p.add_argument("--world",required=True,help="Exact private world identity; required for future scan registration");p.add_argument("--direction",choices=("left","right"),default="right")
     for k in ("private-solo","owner-present","gameplay-visible","floor-clear","manual-stop-ready"):p.add_argument("--"+k,action="store_true")
     a=p.parse_args()
     if not(a.private_solo and a.owner_present and a.gameplay_visible and a.floor_clear and a.manual_stop_ready):p.error("fresh private supervised clear floor required")
@@ -66,7 +66,7 @@ if __name__=="__main__":
     # 90 degree horizontal FOV is an explicit provisional assumption, not calibration.
     points_a,points_b,descriptors=correspond(first,second,True)
     try:
-        result=reconstruct(points_a,points_b,K,descriptors);result.update({"source":"actual_vrchat_wgc","scale":"relative unit baseline; approximate FOV","intrinsics_assumed_hfov_deg":90,"metric":False,"movement":r,"raw_images_saved":False})
+        result=reconstruct(points_a,points_b,K,descriptors);result.update({"world_key":a.world,"scan_id":uuid.uuid4().hex,"source":"actual_vrchat_wgc","scale":"relative unit baseline; approximate FOV","intrinsics_assumed_hfov_deg":90,"metric":False,"movement":r,"raw_images_saved":False})
         path=Path(__file__).parent/"training-runs"/("relative-cloud-"+uuid.uuid4().hex[:8]+".json")
         path.write_text(json.dumps(result,ensure_ascii=False),encoding="utf-8")
         print(json.dumps({k:v for k,v in result.items() if k not in ("points","point_descriptors")}))

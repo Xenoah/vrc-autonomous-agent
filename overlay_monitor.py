@@ -29,8 +29,8 @@ def pose_estimate(a,b):
         return {"translation_unit":np.round(-R.T@t,4).tolist(),"rotation_matrix":np.round(R.T,5).tolist(),"points":d["point_count"],"quality_px":d["median_reprojection_px"],"metric":False,"fov_assumed":90}
     except (ValueError,cv2.error):return None
 class Observer:
-    def __init__(self,hwnd,semantic=False):
-        self.hwnd=hwnd;self.lock=threading.Lock();self.latest={"state":"WAIT","points":[]};self.prev=None;self.key=None;self.last=0;self.last_pose=0;self.rate=5;self.recovery=Recovery();self.count=0;self.last_write=0;self.closed=False;self.semantic=SemanticWorker() if semantic else None;self.revision=0;self.size=None;self.stable=0
+    def __init__(self,hwnd,semantic=False,atlas=None):
+        self.hwnd=hwnd;self.lock=threading.Lock();self.latest={"state":"WAIT","points":[]};self.prev=None;self.key=None;self.last=0;self.last_pose=0;self.rate=5;self.recovery=Recovery();self.count=0;self.last_write=0;self.closed=False;self.semantic=SemanticWorker() if semantic else None;self.revision=0;self.size=None;self.stable=0;self.atlas=atlas;self.last_atlas=0;self.atlas_state="WAIT" if atlas else "OFF"
     def process(self,frame):
         now=time.monotonic()
         if now-self.last<1/self.rate:return
@@ -52,6 +52,17 @@ class Observer:
             if not valid or (motion and semantic_state!="tracked_hint"):boxes=[];semantic_state="moving" if valid else "lost"
 
         state=self.recovery.update(now,valid=valid,world_loading=a.std()<=.025)
+        if self.atlas:
+            if not valid or state["state"]!="TRACK":
+                self.atlas_state=self.atlas.confirm({"state":"unknown"},now,self.revision)
+            elif now-self.last_atlas>=.5:
+                self.last_atlas=now
+                try:
+                    from sparse_world_map import SparseMap
+                    p,d=SparseMap(self.atlas.world).features(a)
+                    self.atlas_state=self.atlas.confirm(self.atlas.locate(p,d),now,self.revision)
+                except (ValueError,cv2.error):self.atlas_state=self.atlas.confirm({"state":"unknown"},now,self.revision)
+
         pose=None
         if valid and motion and self.key is not None and now-self.last_pose>=.8:
             self.last_pose=now;pose=pose_estimate(self.key,a)
@@ -61,7 +72,7 @@ class Observer:
         else:self.prev=None
         data={"state":state["state"],"points":pts,"count":len(pts),"flow_px":list(f[:2]) if f else None,
             "track_inliers":f[2] if f else 0,"sample_fps":self.rate,"pose":pose,"metric":False,"captured_window_only":True,
-            "processing_ms":round((time.perf_counter()-t0)*1000,3),"updated":time.time(),"frame_id":self.count,"viewport_revision":self.revision,"viewport":list(self.size),"detections":boxes,"semantic_state":semantic_state}
+            "processing_ms":round((time.perf_counter()-t0)*1000,3),"updated":time.time(),"frame_id":self.count,"viewport_revision":self.revision,"viewport":list(self.size),"detections":boxes,"semantic_state":semantic_state,"atlas_state":self.atlas_state}
         if now-self.last_write>=.5:
             ROOT.mkdir(exist_ok=True)
             tmp=STATUS.with_suffix(".tmp")
@@ -122,17 +133,22 @@ def overlay(hwnd,observer):
 
             for x,y in d.get("points",[]):
                 cx=x*w;cy=y*h;canvas.create_oval(cx-2,cy-2,cx+2,cy+2,outline="#70f1dc",width=1)
-            label=f"{d.get('state','WAIT')} | SEM {d.get('semantic_state','disabled')} | KP {d.get('count',0)} | {d.get('processing_ms',0)} ms | {d.get('sample_fps',0)} Hz"
+            label=f"{d.get('state','WAIT')} | MAP {d.get('atlas_state','OFF')} | SEM {d.get('semantic_state','disabled')} | KP {d.get('count',0)} | {d.get('processing_ms',0)} ms | {d.get('sample_fps',0)} Hz"
             canvas.create_text(16,h-28,text=label,anchor="w",fill="#70f1dc",font=("Consolas",12,"bold"))
             pose=d.get("pose")
             if pose:canvas.create_text(16,h-50,text="REL T "+str(pose["translation_unit"])+" (not m)",anchor="w",fill="#f6cf78",font=("Consolas",11))
         root.after(200,tick)
     root.after(200,tick);root.mainloop()
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--seconds",type=int,default=6);p.add_argument("--overlay",action="store_true");p.add_argument("--semantic",action="store_true",help="Use only an already-running local VLM; no startup");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--seconds",type=int,default=6);p.add_argument("--overlay",action="store_true");p.add_argument("--semantic",action="store_true",help="Use only an already-running local VLM; no startup");p.add_argument("--atlas-world",help="Explicit exact private world key; no cross-world lookup");a=p.parse_args()
     if not 1<=a.seconds<=300:raise ValueError("bounded observation")
     if STOP.exists():raise RuntimeError("stop flag set; remove it explicitly to resume")
-    hwnd,_=window();o=Observer(hwnd,semantic=a.semantic);cap,ctrl=o.start()
+    atlas=None
+    if a.atlas_world:
+        from visual_atlas import load_atlases
+        atlas=load_atlases().get(a.atlas_world)
+        if atlas is None:raise ValueError("no recorded map for exact world key")
+    hwnd,_=window();o=Observer(hwnd,semantic=a.semantic,atlas=atlas);cap,ctrl=o.start()
     try:
         if a.overlay:
             timer=threading.Timer(a.seconds,lambda:setattr(o,"closed",True));timer.daemon=True;timer.start();overlay(hwnd,o)

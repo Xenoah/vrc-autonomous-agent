@@ -59,7 +59,14 @@ def cloud_preview(root=ROOT):
             cr=r.T; angles=[np.degrees(np.arctan2(cr[2,1],cr[2,2])),np.degrees(np.arctan2(-cr[2,0],np.hypot(cr[0,0],cr[1,0]))),np.degrees(np.arctan2(cr[1,0],cr[0,0]))]
             clouds.append({"label":f"Scan {i+1}","points":p.tolist(),"camera_translation_unit":np.round(camera,6).tolist(),"camera_axes_pitch_x_yaw_y_roll_z_deg":np.round(angles,3).tolist(),"count":len(p),"parallax_deg":d["median_parallax_deg"],"reprojection_px":d["median_reprojection_px"],"metric":False,"assumed_hfov_deg":d["intrinsics_assumed_hfov_deg"]})
         except (OSError,ValueError,KeyError,IndexError,TypeError):continue
-    return {"clouds":clouds,"raw_images":False,"scale":"relative scan baseline; not metres; scans not yet aligned"}
+    for i,path in enumerate(sorted(root.glob("merged-cloud-*.json"),key=lambda p:p.stat().st_mtime)[-4:]):
+        try:
+            if path.stat().st_size>1_000_000:continue
+            d=json.loads(path.read_text(encoding="utf-8"));p=np.asarray(d["points"],dtype=float)
+            if d.get("metric") is not False or d.get("scans",0)<2 or p.shape!=(len(p),3) or not 1<=len(p)<=1600 or not np.isfinite(p).all():continue
+            clouds.append({"label":f"Atlas {i+1} (relative)","points":p.tolist(),"count":len(p),"is_atlas":True,"scans":d["scans"],"registered_links":d["registered_links"],"metric":False})
+        except (OSError,ValueError,KeyError,TypeError):continue
+    return {"clouds":clouds,"raw_images":False,"scale":"relative scan baseline or registered atlas anchor; never metres"}
 
 
 def vision_preview(root=ROOT,now=None):
