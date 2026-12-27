@@ -13,6 +13,7 @@ MOVES=('right','left','forward','backward')
 INVERSE={'right':'left','left':'right','forward':'backward','backward':'forward'}
 MAX_PLACES=24
 MAX_FEATURES=420
+DELTAS={'right':(1,0),'left':(-1,0),'forward':(0,1),'backward':(0,-1)}
 def features(img):
     h,w=img.shape
     mask=np.ones((h,w),np.uint8)*255
@@ -51,7 +52,7 @@ class Template:
 
 class PatternMap:
     def __init__(self):
-        self.places={};self.serial=0;self.edges=[]
+        self.places={};self.serial=0;self.edges=[];self.checkpoint=None
     def add(self,frames,previous=None):
         if len(self.places)>=MAX_PLACES:raise ValueError('place limit')
         ident=uuid.uuid4().hex
@@ -68,9 +69,10 @@ class PatternMap:
             templates.append(Template(p,d,ids))
         self.places[ident]=templates
         return ident
-    def candidates(self,view,limit=.016):
+    def candidates(self,view,limit=.016,preferred=()):
         hits=[]
-        for name,templates in self.places.items():
+        for name in sorted(self.places,key=lambda n:n not in preferred):
+            templates=self.places[name]
             best=None
             for t in templates:
                 q=correspondence(view,(t.p,t.d))
@@ -84,8 +86,8 @@ class PatternMap:
             if best:hits.append(best)
         hits.sort(reverse=True)
         return hits
-    def recognize(self,view):
-        hits=self.candidates(view)
+    def recognize(self,view,preferred=()):
+        hits=self.candidates(view,preferred=preferred)
         if not hits:return None
         if len(hits)>1 and hits[0][0]<1.30*hits[1][0]:return None
         return hits[0][3]
@@ -96,7 +98,7 @@ class PatternMap:
             if not any((q:=correspondence(v,(t.p,t.d))) and q['inliers']>=45 and .017<q['delta']<=.12 for t in self.places[previous]):return False
         return True
     def save(self,path,epoch):
-        arrays={};meta={'epoch':epoch,'serial':self.serial,'places':[],'edges':self.edges}
+        arrays={};meta={'epoch':epoch,'serial':self.serial,'places':[],'edges':self.edges,'checkpoint':self.checkpoint}
         for i,(ident,templates) in enumerate(self.places.items()):
             meta['places'].append([ident,len(templates)])
             for j,t in enumerate(templates):
@@ -109,7 +111,7 @@ class PatternMap:
         with np.load(path,allow_pickle=False) as z:
             meta=json.loads(str(z['meta']))
             if meta['epoch']!=epoch or len(meta['places'])>MAX_PLACES:raise ValueError('different connection epoch')
-            obj.serial=meta['serial'];obj.edges=meta['edges']
+            obj.serial=meta['serial'];obj.edges=meta['edges'];obj.checkpoint=meta.get('checkpoint')
             for i,(ident,n) in enumerate(meta['places']):
                 if not 1<=n<=6:raise ValueError('invalid template count')
                 ts=[]
@@ -120,18 +122,18 @@ class PatternMap:
                 obj.places[ident]=ts
         return obj
 
-def vote(atlas,views):
-    hits=[atlas.recognize(v) for v in views]
+def vote(atlas,views,preferred=()):
+    hits=[atlas.recognize(v,preferred) for v in views]
     valid=[v for v in hits if v]
     if len(valid)>=2 and len(set(valid))==1:return valid[0]
     return None
 
-def region_vote(atlas,views):
+def region_vote(atlas,views,preferred=()):
     # A stable local region is useful even when two nearby exact viewpoints alias.
     # Never label the region as either individual place.
     sets=[]
     for v in views:
-        h=atlas.candidates(v,limit=.045)
+        h=atlas.candidates(v,limit=.045,preferred=preferred)
         if not h or h[0][1]<90:return None
         c={x[3] for x in h if x[0]>=h[0][0]/1.30 and x[1]>=90}
         if not 1<=len(c)<=3:return None
@@ -151,8 +153,8 @@ def member_ids(node):
 def same_region(a,b):
     return bool(a and b and set(member_ids(a))&set(member_ids(b)))
 
-def locate(atlas,views):
-    return vote(atlas,views) or region_vote(atlas,views)
+def locate(atlas,views,preferred=()):
+    return vote(atlas,views,preferred) or region_vote(atlas,views,preferred)
 
 def consistent(views):
     base=views[0]
@@ -165,84 +167,157 @@ def sample(live,n=3):
     frames,_,_=collect(n,size=(640,480))
     return [features(g) for g in frames]
 
-def reacquire(atlas,live,deadline,progress=lambda:None):
-    # LOST is a recoverable state; no input while the image identity is uncertain.
-    for _ in range(6):
+
+def safe_sample(live):
+    try:return sample(live)
+    except (ValueError,RuntimeError):return None
+
+def expected_places(atlas,node,action=None):
+    # Dead reckoning is an ordering hint, not evidence of position.
+    here=set(member_ids(node))
+    next_ids={b for a,b,m in atlas.edges if a in here and m==action}
+    return next_ids|here
+
+def in_envelope(atlas,views,origin):
+    return bool(views and all(any((q:=correspondence(v,(t.p,t.d))) and
+        q['inliers']>=45 and q['delta']<=.12 for n in origin for t in atlas.places[n]) for v in views))
+
+def reacquire(atlas,live,deadline,progress=lambda:None,*,preferred=(),accept=lambda v,h:True,return_views=False):
+    # During LOST send no translation or rotation. Recheck live identity, admission
+    # and all candidates, not just the dead-reckoning prediction.
+    for _ in range(12):
         if not live.admit() or time.monotonic()>=deadline:return None
         progress()
-        try:
-            views=sample(live);hit=locate(atlas,views)
-            if hit:return hit
-        except (ValueError,RuntimeError):pass
+        views=safe_sample(live)
+        if not views or not consistent(views):continue
+        hit=locate(atlas,views,preferred)
+        if hit and accept(views,hit):return (hit,views) if return_views else hit
     return None
 
-def pick(atlas,node,offset,attempts,bounds=1):
-    # Search a small teacher-cleared square; offsets are action counts, NEVER metres.
-    delta={'right':(1,0),'left':(-1,0),'forward':(0,1),'backward':(0,-1)}
+def blocked_feedback(before,after,result):
+    # A mismatch alone is NOT a wall. Require reliable stationary output after
+    # a command, strong matched features, and stopped motion. A wall is only a
+    # hypothesis (could be menu/disabled movement etc.).
+    if not before or not after or result.get('stop') is not True:return False
+    if result.get('tracking_coverage',0)<.85 or result.get('max_missing_pairs',999)>3:return False
+    if not consistent(after):return False
+    return all((q:=correspondence(before[0],v)) and q['inliers']>=90 and q['delta']<=.003 for v in after)
+
+def pick(atlas,node,offset,attempts,bounds=1,blocked=()):
     options=[]
-    for a,(dx,dy) in delta.items():
+    for a,(dx,dy) in DELTAS.items():
+        if any(action==a and same_region(n,node) for n,action in blocked):continue
         nxt=(offset[0]+dx,offset[1]+dy)
         if max(map(abs,nxt))>bounds:continue
         options.append((attempts.get((node,a),0),sum(map(abs,nxt)),MOVES.index(a),a,nxt))
     return min(options,default=None)
 
 def explore(live,seconds,steps,path,resume=False):
-    # Explicitly teacher-cleared local square only. No public or unattended operation.
     deadline=time.monotonic()+seconds
     atlas=PatternMap.load(path,live.epoch) if resume else PatternMap()
     if not resume and path.exists():raise FileExistsError('preserve previous session map; use new session file')
-    start_views=sample(live)
-    if not consistent(start_views):return {'state':'REVIEW','reason':'initial pattern unstable','verified_steps':0}
+    rows=[];recoveries=0;micro_steps=0;closures=0;collisions=0;attempts={};blocked=set()
+    origin=[];offset=(0,0);node=None;started_in_region=False;predicted=None
+    def outcome(state,reason):
+        return {'state':state,'reason':reason,'requested_steps':steps,'verified_steps':len(rows),
+                'places':len(atlas.places),'feature_ids':atlas.serial,'recovered':recoveries,
+                'same_region_steps':micro_steps,'known_place_returns':closures,'blocked_candidates':collisions,
+                'started_in_region':started_in_region,'actions':rows,'command_offset':list(offset),
+                'predicted_offset':list(predicted) if predicted is not None else None,'metric':False}
+    def checkpoint(pending=None):
+        atlas.checkpoint={'origin':origin,'node':node,'offset':list(offset),'pending':list(pending) if pending is not None else None,
+                          'attempts':[[n,a,c] for (n,a),c in attempts.items()],
+                          'blocked':[[n,a] for n,a in sorted(blocked)]}
+        atlas.save(path,live.epoch)
+    def recover(preferred,accept):
+        nonlocal recoveries
+        def progress():
+            publish_status('RELOCALIZING',verified_steps=len(rows),places=len(atlas.places),
+                           command_offset=list(offset),predicted_offset=list(predicted) if predicted is not None else None,
+                           blocked_candidates=collisions,recoveries=recoveries)
+        hit=reacquire(atlas,live,deadline,progress,preferred=preferred,accept=accept,return_views=True)
+        if hit:recoveries+=1
+        return hit
+    start_views=safe_sample(live)
     if resume:
-        node=locate(atlas,start_views)
-        if node is None:node=reacquire(atlas,live,deadline)
-        if node is None:return {'state':'REVIEW','reason':'saved map could not be relocalized','verified_steps':0,'places':len(atlas.places)}
-    else:node=atlas.add(start_views)
-    origin=member_ids(node);offset=(0,0);attempts={};rows=[];recoveries=0;micro_steps=0;closures=0;started_in_region=node.startswith('region:')
-    atlas.save(path,live.epoch)
-    for _ in range(steps):
-        if not live.admit():return {'state':'STOPPED','reason':'admission lost','verified_steps':len(rows),'places':len(atlas.places),'recovered':recoveries}
-        if time.monotonic()>=deadline:break
-        hit=locate(atlas,sample(live))
-        if not same_region(hit,node):
-            publish_status('RELOCALIZING',verified_steps=len(rows),places=len(atlas.places))
-            hit=reacquire(atlas,live,deadline)
-            if not same_region(hit,node):return {'state':'REVIEW','reason':'location not recovered; no blind input','verified_steps':len(rows),'places':len(atlas.places),'recovered':recoveries}
-            recoveries+=1
-        if hit is not None:node=hit
-        choice=pick(atlas,node,offset,attempts)
-        if choice is None:break
+        saved=atlas.checkpoint
+        # An interrupted pulse cannot be assumed to have completed.
+        if saved and saved.get('pending') is not None:return outcome('REVIEW','pending command requires teacher re-anchor')
+        if saved:
+            origin=saved['origin'];offset=tuple(saved['offset']);node=saved['node']
+            if not origin or any(n not in atlas.places for n in origin) or any(n not in atlas.places for n in member_ids(node)) or len(offset)!=2 or max(map(abs,offset))>1:
+                return outcome('REVIEW','invalid saved scope')
+            attempts={(n,a):c for n,a,c in saved.get('attempts',[])}
+            blocked={tuple(x) for x in saved.get('blocked',[])}
+        else:
+            # Legacy atlas resume only after the explicitly fresh teacher-cleared square.
+            origin=[];node=None
+        accept=lambda v,h: (node is None or same_region(node,h)) and (not origin or in_envelope(atlas,v,origin))
+        h=locate(atlas,start_views,expected_places(atlas,node) if node else ()) if start_views and consistent(start_views) else None
+        if not h or not accept(start_views,h):
+            found=recover(expected_places(atlas,node) if node else (),accept)
+            if not found:return outcome('REVIEW','saved map could not be relocalized')
+            h,start_views=found
+        node=h
+        if not origin:origin=member_ids(node)
+    else:
+        if not start_views or not consistent(start_views):return outcome('REVIEW','initial pattern unstable')
+        node=atlas.add(start_views);origin=member_ids(node)
+    started_in_region=node.startswith('region:')
+    checkpoint()
+    while len(rows)<steps:
+        if not live.admit():return outcome('STOPPED','admission lost')
+        if time.monotonic()>=deadline:return outcome('PARTIAL','TIME_LIMIT')
+        before=safe_sample(live)
+        hit=locate(atlas,before,expected_places(atlas,node)) if before and consistent(before) else None
+        if not same_region(hit,node) or not in_envelope(atlas,before,origin):
+            found=recover(expected_places(atlas,node),lambda v,h:same_region(h,node) and in_envelope(atlas,v,origin))
+            if not found:return outcome('REVIEW','location not recovered; no blind input')
+            hit,before=found
+        node=hit
+        choice=pick(atlas,node,offset,attempts,blocked=blocked)
+        if choice is None:return outcome('PARTIAL','no verified unblocked direction')
         _,_,_,a,nxt=choice;attempts[node,a]=attempts.get((node,a),0)+1
-        if not live.admit():return {'state':'STOPPED','reason':'admission lost','verified_steps':len(rows),'places':len(atlas.places),'recovered':recoveries}
-        if time.monotonic()>=deadline:break
+        if not live.admit():return outcome('STOPPED','admission lost')
+        if time.monotonic()>=deadline:return outcome('PARTIAL','TIME_LIMIT')
+        predicted=nxt
+        preferred=expected_places(atlas,node,a)
+        checkpoint(nxt)
         r,_=live.action(a,.2)
-        if not verified(r,a):
-            return {'state':'REVIEW','reason':'movement or neutral unverified','verified_steps':len(rows),'places':len(atlas.places),'recovered':recoveries}
-        views=sample(live)
-        if not all(any((q:=correspondence(v,(t.p,t.d))) and q['inliers']>=45 and q['delta']<=.12 for origin_id in origin for t in atlas.places[origin_id]) for v in views):return {'state':'REVIEW','reason':'outside confirmed visual envelope','verified_steps':len(rows),'places':len(atlas.places)}
-        target=vote(atlas,views)
+        motion_ok=verified(r,a)
+        after=safe_sample(live)
+        # If immediate capture lost, recover the visual feedback without issuing new movement.
+        if not after or not consistent(after) or not in_envelope(atlas,after,origin):
+            found=recover(preferred,lambda v,h:in_envelope(atlas,v,origin))
+            if not found:return outcome('REVIEW','endpoint lost; pending command retained')
+            _,after=found
+        if not motion_ok:
+            if blocked_feedback(before,after,r):
+                collisions+=1;blocked.add((node,a));predicted=None;checkpoint()
+                publish_status('OBSTACLE_CANDIDATE',verified_steps=len(rows),last_action=a,
+                               command_offset=list(offset),blocked_candidates=collisions,places=len(atlas.places))
+                continue
+            return outcome('REVIEW','movement or neutral unverified; predicted offset not committed')
+        target=vote(atlas,after,preferred)
         was_known=target is not None
         if target is None:
-            # Novel ID requires independent consistent evidence, no existing match in ANY view.
-            if not node.startswith('region:') and atlas.novel(views,node) and len(atlas.places)<MAX_PLACES:
-                target=atlas.add(views,node)
-            else:
-                target=region_vote(atlas,views)
+            if not node.startswith('region:') and atlas.novel(after,node) and len(atlas.places)<MAX_PLACES:
+                target=atlas.add(after,node)
+            else:target=region_vote(atlas,after,preferred)
             if target is None:
-                publish_status('RELOCALIZING',verified_steps=len(rows),places=len(atlas.places));target=reacquire(atlas,live,deadline)
-                if target is not None:recoveries+=1
-        if target is None:
-            return {'state':'REVIEW','reason':'endpoint ambiguous after recovery','verified_steps':len(rows),'places':len(atlas.places),'recovered':recoveries}
-        if target==node or target.startswith('region:') or node.startswith('region:'):
-            # Motion was independently verified, but still within the same visual region.
-            # Maintain the bounded command offset, never invent an exact place or traversable edge.
-            micro_steps+=1
+                found=recover(preferred,lambda v,h:in_envelope(atlas,v,origin))
+                if found:target,after=found;was_known=not target.startswith('region:')
+        if target is None:return outcome('REVIEW','endpoint ambiguous after recovery')
+        if target==node or target.startswith('region:') or node.startswith('region:'):micro_steps+=1
         else:
             if was_known:closures+=1
-            atlas.edges.append([node,target,a]);atlas.save(path,live.epoch)
-        rows.append(a);node=target;offset=nxt
-        publish_status('RUNNING',verified_steps=len(rows),last_action=a,places=len(atlas.places),recoveries=recoveries,location_mode='region' if node.startswith('region:') else 'place',feature_ids=atlas.serial)
-    return {'state':'COMPLETE','verified_steps':len(rows),'places':len(atlas.places),'feature_ids':atlas.serial,'recovered':recoveries,'same_region_steps':micro_steps,'known_place_returns':closures,'started_in_region':started_in_region,'actions':rows,'metric':False}
+            atlas.edges.append([node,target,a])
+        rows.append(a);node=target;offset=nxt;predicted=None
+        checkpoint()
+        publish_status('RUNNING',verified_steps=len(rows),last_action=a,places=len(atlas.places),
+                       recoveries=recoveries,location_mode='region' if node.startswith('region:') else 'place',
+                       feature_ids=atlas.serial,command_offset=list(offset),blocked_candidates=collisions,metric=False)
+    return outcome('COMPLETE','step budget')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--world',required=True);p.add_argument('--seconds',type=int,default=100,choices=range(1,121));p.add_argument('--steps',type=int,default=12,choices=range(1,31));p.add_argument('--teacher-cleared-square',action='store_true');p.add_argument('--resume-latest',action='store_true')

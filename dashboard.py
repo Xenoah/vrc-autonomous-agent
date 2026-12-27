@@ -51,8 +51,8 @@ def autonomy_summary():
         d=json.loads((ROOT/'training-runs'/'autonomy-status.json').read_text(encoding='utf-8'))
         age=time.time()-float(d['updated'])
         state=d.get('state','UNKNOWN')
-        if age<0 or (state in ('RUNNING','TEACHING','RELOCALIZING') and age>25):state='STALE'
-        return {'state':state,'verified_steps':d.get('verified_steps',0),'last_action':d.get('last_action'),'reason':d.get('reason'),'age_s':round(age,1),'places':d.get('places',0),'recovered':d.get('recoveries',d.get('recovered',0)),'location_mode':d.get('location_mode'),'feature_ids':d.get('feature_ids',0)}
+        if age<0 or (state in ('RUNNING','TEACHING','RELOCALIZING','OBSTACLE_CANDIDATE') and age>25):state='STALE'
+        return {'state':state,'verified_steps':d.get('verified_steps',0),'last_action':d.get('last_action'),'reason':d.get('reason'),'age_s':round(age,1),'places':d.get('places',0),'recovered':d.get('recoveries',d.get('recovered',0)),'location_mode':d.get('location_mode'),'feature_ids':d.get('feature_ids',0),'requested_steps':d.get('requested_steps'),'command_offset':d.get('command_offset'),'predicted_offset':d.get('predicted_offset'),'blocked_candidates':d.get('blocked_candidates',0),'metric':False}
     except (OSError,ValueError,TypeError,KeyError):return {'state':'NOT_STARTED','verified_steps':0}
 def identity_summary():
     try:
