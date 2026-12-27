@@ -1,0 +1,13 @@
+deps/
+*.sqlite
+*.sqlite-*
+*.zip
+*.bundle
+__pycache__/
+*.pyc
+patch_*.py
+.env
+.env.*
+*.log
+*.wav
+*.png

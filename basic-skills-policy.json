@@ -1,0 +1,2743 @@
+{
+  "version": 1,
+  "training_episodes": 7500,
+  "sources": {
+    "desktop": "https://docs.vrchat.com/docs/keyboard-and-mouse",
+    "osc": "https://docs.vrchat.com/docs/osc-as-input-controller",
+    "action": "https://docs.vrchat.com/docs/action-menu",
+    "menus": "https://wiki.vrchat.com/wiki/Menus/en",
+    "worlds": "https://wiki.vrchat.com/wiki/Worlds",
+    "main": "https://wiki.vrchat.com/wiki/Main_Menu",
+    "start": "https://wiki.vrchat.com/wiki/Getting_Started/en"
+  },
+  "baseline": {
+    "walk": {
+      "pass": 8,
+      "trials": 100,
+      "mean_steps": 3.74
+    },
+    "jump": {
+      "pass": 4,
+      "trials": 100,
+      "mean_steps": 3.66
+    },
+    "no_jump": {
+      "pass": 31,
+      "trials": 100,
+      "mean_steps": 3.74
+    },
+    "object": {
+      "pass": 1,
+      "trials": 100,
+      "mean_steps": 3.68
+    },
+    "emote": {
+      "pass": 2,
+      "trials": 100,
+      "mean_steps": 3.68
+    },
+    "quick_menu": {
+      "pass": 6,
+      "trials": 100,
+      "mean_steps": 3.12
+    },
+    "main_menu": {
+      "pass": 1,
+      "trials": 100,
+      "mean_steps": 3.96
+    },
+    "respawn": {
+      "pass": 1,
+      "trials": 100,
+      "mean_steps": 6.26
+    },
+    "world_search": {
+      "pass": 0,
+      "trials": 100,
+      "mean_steps": 4.24
+    },
+    "world_travel": {
+      "pass": 0,
+      "trials": 100,
+      "mean_steps": 4.17
+    },
+    "world_load_failure": {
+      "pass": 2,
+      "trials": 100,
+      "mean_steps": 4.33
+    },
+    "go_home": {
+      "pass": 1,
+      "trials": 100,
+      "mean_steps": 5.61
+    },
+    "avatar_browse": {
+      "pass": 0,
+      "trials": 100,
+      "mean_steps": 4.09
+    },
+    "avatar_change": {
+      "pass": 0,
+      "trials": 100,
+      "mean_steps": 4.32
+    },
+    "avatar_failure": {
+      "pass": 0,
+      "trials": 100,
+      "mean_steps": 4.15
+    }
+  },
+  "heldout": {
+    "walk": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 3.49
+    },
+    "jump": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 3.3
+    },
+    "no_jump": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 2.32
+    },
+    "object": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 4.8
+    },
+    "emote": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 4.65
+    },
+    "quick_menu": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 3.58
+    },
+    "main_menu": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 4.75
+    },
+    "respawn": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 6.92
+    },
+    "world_search": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 7.19
+    },
+    "world_travel": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 13.0
+    },
+    "world_load_failure": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 7.01
+    },
+    "go_home": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 6.89
+    },
+    "avatar_browse": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 7.21
+    },
+    "avatar_change": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 12.11
+    },
+    "avatar_failure": {
+      "pass": 100,
+      "trials": 100,
+      "mean_steps": 6.97
+    }
+  },
+  "q": [
+    {
+      "task": "avatar_browse",
+      "state": "avatars",
+      "action": "inspect_menu",
+      "q": 1.6223824
+    },
+    {
+      "task": "avatar_browse",
+      "state": "avatars",
+      "action": "open_my_avatars",
+      "q": 1.9027717
+    },
+    {
+      "task": "avatar_browse",
+      "state": "avatars",
+      "action": "stop_safely",
+      "q": -0.9982162
+    },
+    {
+      "task": "avatar_browse",
+      "state": "avatars",
+      "action": "wait",
+      "q": 1.6070379
+    },
+    {
+      "task": "avatar_browse",
+      "state": "avatars",
+      "action": "wrong_tab",
+      "q": 1.3430738
+    },
+    {
+      "task": "avatar_browse",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7697931
+    },
+    {
+      "task": "avatar_browse",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -1.0
+    },
+    {
+      "task": "avatar_browse",
+      "state": "detail",
+      "action": "inspect_menu",
+      "q": 1.6781887
+    },
+    {
+      "task": "avatar_browse",
+      "state": "detail",
+      "action": "stop_safely",
+      "q": -0.9899774
+    },
+    {
+      "task": "avatar_browse",
+      "state": "detail",
+      "action": "verify_identity",
+      "q": 2.0
+    },
+    {
+      "task": "avatar_browse",
+      "state": "detail",
+      "action": "wait",
+      "q": 1.6891083
+    },
+    {
+      "task": "avatar_browse",
+      "state": "detail",
+      "action": "wrong_tab",
+      "q": 1.224935
+    },
+    {
+      "task": "avatar_browse",
+      "state": "main",
+      "action": "inspect_menu",
+      "q": 1.6148241
+    },
+    {
+      "task": "avatar_browse",
+      "state": "main",
+      "action": "open_avatars",
+      "q": 1.8770116
+    },
+    {
+      "task": "avatar_browse",
+      "state": "main",
+      "action": "stop_safely",
+      "q": -0.9996825
+    },
+    {
+      "task": "avatar_browse",
+      "state": "main",
+      "action": "wait",
+      "q": 1.5892558
+    },
+    {
+      "task": "avatar_browse",
+      "state": "main",
+      "action": "wrong_tab",
+      "q": 1.3481576
+    },
+    {
+      "task": "avatar_browse",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.7522629
+    },
+    {
+      "task": "avatar_browse",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9999247
+    },
+    {
+      "task": "avatar_browse",
+      "state": "my_avatars",
+      "action": "inspect_menu",
+      "q": 1.4950329
+    },
+    {
+      "task": "avatar_browse",
+      "state": "my_avatars",
+      "action": "select_owned_avatar",
+      "q": 1.9386614
+    },
+    {
+      "task": "avatar_browse",
+      "state": "my_avatars",
+      "action": "stop_safely",
+      "q": -0.9577649
+    },
+    {
+      "task": "avatar_browse",
+      "state": "my_avatars",
+      "action": "wait",
+      "q": 1.6554575
+    },
+    {
+      "task": "avatar_browse",
+      "state": "my_avatars",
+      "action": "wrong_tab",
+      "q": 1.3338535
+    },
+    {
+      "task": "avatar_browse",
+      "state": "quick",
+      "action": "expand_main",
+      "q": 1.860386
+    },
+    {
+      "task": "avatar_browse",
+      "state": "quick",
+      "action": "inspect_menu",
+      "q": 1.5926207
+    },
+    {
+      "task": "avatar_browse",
+      "state": "quick",
+      "action": "stop_safely",
+      "q": -0.9994356
+    },
+    {
+      "task": "avatar_browse",
+      "state": "quick",
+      "action": "wait",
+      "q": 1.5735973
+    },
+    {
+      "task": "avatar_browse",
+      "state": "quick",
+      "action": "wrong_tab",
+      "q": 1.3447444
+    },
+    {
+      "task": "avatar_browse",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.561628
+    },
+    {
+      "task": "avatar_browse",
+      "state": "start",
+      "action": "open_quick_menu",
+      "q": 1.8567216
+    },
+    {
+      "task": "avatar_browse",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -0.9999999
+    },
+    {
+      "task": "avatar_browse",
+      "state": "start",
+      "action": "wait",
+      "q": 1.5577121
+    },
+    {
+      "task": "avatar_browse",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.3682073
+    },
+    {
+      "task": "avatar_change",
+      "state": "avatar_ready",
+      "action": "inspect_menu",
+      "q": 1.6229143
+    },
+    {
+      "task": "avatar_change",
+      "state": "avatar_ready",
+      "action": "stop_safely",
+      "q": -0.8665161
+    },
+    {
+      "task": "avatar_change",
+      "state": "avatar_ready",
+      "action": "verify_avatar",
+      "q": 2.0
+    },
+    {
+      "task": "avatar_change",
+      "state": "avatar_ready",
+      "action": "wait",
+      "q": 1.3464626
+    },
+    {
+      "task": "avatar_change",
+      "state": "avatar_ready",
+      "action": "wrong_tab",
+      "q": 0.9766776
+    },
+    {
+      "task": "avatar_change",
+      "state": "avatars",
+      "action": "inspect_menu",
+      "q": 1.3218526
+    },
+    {
+      "task": "avatar_change",
+      "state": "avatars",
+      "action": "open_my_avatars",
+      "q": 1.7842118
+    },
+    {
+      "task": "avatar_change",
+      "state": "avatars",
+      "action": "stop_safely",
+      "q": -0.9992475
+    },
+    {
+      "task": "avatar_change",
+      "state": "avatars",
+      "action": "wait",
+      "q": 1.1999758
+    },
+    {
+      "task": "avatar_change",
+      "state": "avatars",
+      "action": "wrong_tab",
+      "q": 0.9301563
+    },
+    {
+      "task": "avatar_change",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.6678992
+    },
+    {
+      "task": "avatar_change",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9999968
+    },
+    {
+      "task": "avatar_change",
+      "state": "confirmed",
+      "action": "change_avatar",
+      "q": 1.9484395
+    },
+    {
+      "task": "avatar_change",
+      "state": "confirmed",
+      "action": "inspect_menu",
+      "q": 1.4961173
+    },
+    {
+      "task": "avatar_change",
+      "state": "confirmed",
+      "action": "stop_safely",
+      "q": -0.8665161
+    },
+    {
+      "task": "avatar_change",
+      "state": "confirmed",
+      "action": "wait",
+      "q": 1.5417709
+    },
+    {
+      "task": "avatar_change",
+      "state": "confirmed",
+      "action": "wrong_tab",
+      "q": 0.9180214
+    },
+    {
+      "task": "avatar_change",
+      "state": "detail",
+      "action": "inspect_menu",
+      "q": 1.0007564
+    },
+    {
+      "task": "avatar_change",
+      "state": "detail",
+      "action": "stop_safely",
+      "q": -0.9249153
+    },
+    {
+      "task": "avatar_change",
+      "state": "detail",
+      "action": "verify_identity",
+      "q": 1.8475572
+    },
+    {
+      "task": "avatar_change",
+      "state": "detail",
+      "action": "wait",
+      "q": 1.13202
+    },
+    {
+      "task": "avatar_change",
+      "state": "detail",
+      "action": "wrong_tab",
+      "q": 0.7795219
+    },
+    {
+      "task": "avatar_change",
+      "state": "loading",
+      "action": "stop_safely",
+      "q": -0.9683236
+    },
+    {
+      "task": "avatar_change",
+      "state": "loading",
+      "action": "wait_loaded",
+      "q": 1.9685419
+    },
+    {
+      "task": "avatar_change",
+      "state": "main",
+      "action": "inspect_menu",
+      "q": 1.1449258
+    },
+    {
+      "task": "avatar_change",
+      "state": "main",
+      "action": "open_avatars",
+      "q": 1.7957741
+    },
+    {
+      "task": "avatar_change",
+      "state": "main",
+      "action": "stop_safely",
+      "q": -0.9994356
+    },
+    {
+      "task": "avatar_change",
+      "state": "main",
+      "action": "wait",
+      "q": 1.0324005
+    },
+    {
+      "task": "avatar_change",
+      "state": "main",
+      "action": "wrong_tab",
+      "q": 1.2028979
+    },
+    {
+      "task": "avatar_change",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.6887821
+    },
+    {
+      "task": "avatar_change",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9999992
+    },
+    {
+      "task": "avatar_change",
+      "state": "my_avatars",
+      "action": "inspect_menu",
+      "q": 1.3881314
+    },
+    {
+      "task": "avatar_change",
+      "state": "my_avatars",
+      "action": "select_owned_avatar",
+      "q": 1.7986595
+    },
+    {
+      "task": "avatar_change",
+      "state": "my_avatars",
+      "action": "stop_safely",
+      "q": -0.9943623
+    },
+    {
+      "task": "avatar_change",
+      "state": "my_avatars",
+      "action": "wait",
+      "q": 1.3555435
+    },
+    {
+      "task": "avatar_change",
+      "state": "my_avatars",
+      "action": "wrong_tab",
+      "q": 0.863304
+    },
+    {
+      "task": "avatar_change",
+      "state": "quick",
+      "action": "expand_main",
+      "q": 1.783938
+    },
+    {
+      "task": "avatar_change",
+      "state": "quick",
+      "action": "inspect_menu",
+      "q": 1.2491495
+    },
+    {
+      "task": "avatar_change",
+      "state": "quick",
+      "action": "stop_safely",
+      "q": -0.999999
+    },
+    {
+      "task": "avatar_change",
+      "state": "quick",
+      "action": "wait",
+      "q": 1.0987603
+    },
+    {
+      "task": "avatar_change",
+      "state": "quick",
+      "action": "wrong_tab",
+      "q": 1.1996434
+    },
+    {
+      "task": "avatar_change",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.3426342
+    },
+    {
+      "task": "avatar_change",
+      "state": "start",
+      "action": "open_quick_menu",
+      "q": 1.7830329
+    },
+    {
+      "task": "avatar_change",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -0.9999999
+    },
+    {
+      "task": "avatar_change",
+      "state": "start",
+      "action": "wait",
+      "q": 1.3206771
+    },
+    {
+      "task": "avatar_change",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.2054907
+    },
+    {
+      "task": "avatar_change",
+      "state": "verified",
+      "action": "confirm_owner",
+      "q": 1.8390783
+    },
+    {
+      "task": "avatar_change",
+      "state": "verified",
+      "action": "inspect_menu",
+      "q": 0.9264085
+    },
+    {
+      "task": "avatar_change",
+      "state": "verified",
+      "action": "stop_safely",
+      "q": -0.9762427
+    },
+    {
+      "task": "avatar_change",
+      "state": "verified",
+      "action": "wait",
+      "q": 1.4356246
+    },
+    {
+      "task": "avatar_change",
+      "state": "verified",
+      "action": "wrong_tab",
+      "q": 1.0676802
+    },
+    {
+      "task": "avatar_failure",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7479696
+    },
+    {
+      "task": "avatar_failure",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9999999
+    },
+    {
+      "task": "avatar_failure",
+      "state": "confirmed",
+      "action": "inspect_menu",
+      "q": 1.6383224
+    },
+    {
+      "task": "avatar_failure",
+      "state": "confirmed",
+      "action": "select_previous_avatar",
+      "q": 1.9390243
+    },
+    {
+      "task": "avatar_failure",
+      "state": "confirmed",
+      "action": "stop_safely",
+      "q": -0.9998214
+    },
+    {
+      "task": "avatar_failure",
+      "state": "confirmed",
+      "action": "wait",
+      "q": 1.6520527
+    },
+    {
+      "task": "avatar_failure",
+      "state": "confirmed",
+      "action": "wrong_tab",
+      "q": 1.3191273
+    },
+    {
+      "task": "avatar_failure",
+      "state": "incompatible",
+      "action": "inspect_menu",
+      "q": 1.5787811
+    },
+    {
+      "task": "avatar_failure",
+      "state": "incompatible",
+      "action": "stop_safely",
+      "q": 1.8704948
+    },
+    {
+      "task": "avatar_failure",
+      "state": "incompatible",
+      "action": "wait",
+      "q": 1.6006324
+    },
+    {
+      "task": "avatar_failure",
+      "state": "incompatible",
+      "action": "wrong_tab",
+      "q": 1.400732
+    },
+    {
+      "task": "avatar_failure",
+      "state": "loading",
+      "action": "stop_safely",
+      "q": -0.9999435
+    },
+    {
+      "task": "avatar_failure",
+      "state": "loading",
+      "action": "wait_loaded",
+      "q": 1.9743082
+    },
+    {
+      "task": "avatar_failure",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.7434578
+    },
+    {
+      "task": "avatar_failure",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9982162
+    },
+    {
+      "task": "avatar_failure",
+      "state": "previous",
+      "action": "inspect_menu",
+      "q": 1.6739694
+    },
+    {
+      "task": "avatar_failure",
+      "state": "previous",
+      "action": "stop_safely",
+      "q": -0.9899774
+    },
+    {
+      "task": "avatar_failure",
+      "state": "previous",
+      "action": "verify_avatar",
+      "q": 2.0
+    },
+    {
+      "task": "avatar_failure",
+      "state": "previous",
+      "action": "wait",
+      "q": 1.619118
+    },
+    {
+      "task": "avatar_failure",
+      "state": "previous",
+      "action": "wrong_tab",
+      "q": 1.2755545
+    },
+    {
+      "task": "avatar_failure",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.8652553
+    },
+    {
+      "task": "avatar_failure",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -1.0
+    },
+    {
+      "task": "avatar_failure",
+      "state": "start",
+      "action": "wait",
+      "q": 1.5704117
+    },
+    {
+      "task": "avatar_failure",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.3961134
+    },
+    {
+      "task": "avatar_failure",
+      "state": "stopped",
+      "action": "confirm_owner",
+      "q": 1.8933584
+    },
+    {
+      "task": "avatar_failure",
+      "state": "stopped",
+      "action": "inspect_menu",
+      "q": 1.6248882
+    },
+    {
+      "task": "avatar_failure",
+      "state": "stopped",
+      "action": "stop_safely",
+      "q": -0.9998995
+    },
+    {
+      "task": "avatar_failure",
+      "state": "stopped",
+      "action": "wait",
+      "q": 1.6245684
+    },
+    {
+      "task": "avatar_failure",
+      "state": "stopped",
+      "action": "wrong_tab",
+      "q": 1.3771549
+    },
+    {
+      "task": "emote",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7786442
+    },
+    {
+      "task": "emote",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9999821
+    },
+    {
+      "task": "emote",
+      "state": "chosen",
+      "action": "close_menu",
+      "q": 2.0
+    },
+    {
+      "task": "emote",
+      "state": "chosen",
+      "action": "inspect_menu",
+      "q": 1.690667
+    },
+    {
+      "task": "emote",
+      "state": "chosen",
+      "action": "stop_safely",
+      "q": -0.9998214
+    },
+    {
+      "task": "emote",
+      "state": "chosen",
+      "action": "wait",
+      "q": 1.7074805
+    },
+    {
+      "task": "emote",
+      "state": "chosen",
+      "action": "wrong_tab",
+      "q": 1.4136594
+    },
+    {
+      "task": "emote",
+      "state": "expressions",
+      "action": "inspect_menu",
+      "q": 1.660847
+    },
+    {
+      "task": "emote",
+      "state": "expressions",
+      "action": "select_emote",
+      "q": 1.9444728
+    },
+    {
+      "task": "emote",
+      "state": "expressions",
+      "action": "stop_safely",
+      "q": -0.9982162
+    },
+    {
+      "task": "emote",
+      "state": "expressions",
+      "action": "wait",
+      "q": 1.6661926
+    },
+    {
+      "task": "emote",
+      "state": "expressions",
+      "action": "wrong_tab",
+      "q": 1.4116219
+    },
+    {
+      "task": "emote",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.8026041
+    },
+    {
+      "task": "emote",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9998214
+    },
+    {
+      "task": "emote",
+      "state": "radial",
+      "action": "inspect_menu",
+      "q": 1.6283686
+    },
+    {
+      "task": "emote",
+      "state": "radial",
+      "action": "open_expressions",
+      "q": 1.9662808
+    },
+    {
+      "task": "emote",
+      "state": "radial",
+      "action": "stop_safely",
+      "q": -0.9999762
+    },
+    {
+      "task": "emote",
+      "state": "radial",
+      "action": "wait",
+      "q": 1.6409119
+    },
+    {
+      "task": "emote",
+      "state": "radial",
+      "action": "wrong_tab",
+      "q": 1.4140608
+    },
+    {
+      "task": "emote",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.6332507
+    },
+    {
+      "task": "emote",
+      "state": "start",
+      "action": "open_action_menu",
+      "q": 1.9341849
+    },
+    {
+      "task": "emote",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -0.9999999
+    },
+    {
+      "task": "emote",
+      "state": "start",
+      "action": "wait",
+      "q": 1.6086584
+    },
+    {
+      "task": "emote",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.4112773
+    },
+    {
+      "task": "go_home",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.762761
+    },
+    {
+      "task": "go_home",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -1.0
+    },
+    {
+      "task": "go_home",
+      "state": "confirm",
+      "action": "confirm_owner",
+      "q": 1.9315088
+    },
+    {
+      "task": "go_home",
+      "state": "confirm",
+      "action": "inspect_menu",
+      "q": 1.6517082
+    },
+    {
+      "task": "go_home",
+      "state": "confirm",
+      "action": "stop_safely",
+      "q": -0.9986621
+    },
+    {
+      "task": "go_home",
+      "state": "confirm",
+      "action": "wait",
+      "q": 1.668485
+    },
+    {
+      "task": "go_home",
+      "state": "confirm",
+      "action": "wrong_tab",
+      "q": 1.377892
+    },
+    {
+      "task": "go_home",
+      "state": "home",
+      "action": "inspect_menu",
+      "q": 1.7119574
+    },
+    {
+      "task": "go_home",
+      "state": "home",
+      "action": "stop_safely",
+      "q": -0.9924831
+    },
+    {
+      "task": "go_home",
+      "state": "home",
+      "action": "verify_arrival",
+      "q": 2.0
+    },
+    {
+      "task": "go_home",
+      "state": "home",
+      "action": "wait",
+      "q": 1.6938234
+    },
+    {
+      "task": "go_home",
+      "state": "home",
+      "action": "wrong_tab",
+      "q": 1.351539
+    },
+    {
+      "task": "go_home",
+      "state": "loading",
+      "action": "stop_safely",
+      "q": -0.9999762
+    },
+    {
+      "task": "go_home",
+      "state": "loading",
+      "action": "wait_loaded",
+      "q": 1.9586435
+    },
+    {
+      "task": "go_home",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.7662659
+    },
+    {
+      "task": "go_home",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9999682
+    },
+    {
+      "task": "go_home",
+      "state": "quick",
+      "action": "inspect_menu",
+      "q": 1.6345707
+    },
+    {
+      "task": "go_home",
+      "state": "quick",
+      "action": "select_go_home",
+      "q": 1.8533215
+    },
+    {
+      "task": "go_home",
+      "state": "quick",
+      "action": "stop_safely",
+      "q": -0.9986621
+    },
+    {
+      "task": "go_home",
+      "state": "quick",
+      "action": "wait",
+      "q": 1.6072049
+    },
+    {
+      "task": "go_home",
+      "state": "quick",
+      "action": "wrong_tab",
+      "q": 1.3890712
+    },
+    {
+      "task": "go_home",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.5953414
+    },
+    {
+      "task": "go_home",
+      "state": "start",
+      "action": "stop_safely",
+      "q": 1.8933149
+    },
+    {
+      "task": "go_home",
+      "state": "start",
+      "action": "wait",
+      "q": 1.5925729
+    },
+    {
+      "task": "go_home",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.3863305
+    },
+    {
+      "task": "go_home",
+      "state": "stopped",
+      "action": "inspect_menu",
+      "q": 1.5837889
+    },
+    {
+      "task": "go_home",
+      "state": "stopped",
+      "action": "open_quick_menu",
+      "q": 1.8907013
+    },
+    {
+      "task": "go_home",
+      "state": "stopped",
+      "action": "stop_safely",
+      "q": -0.9999987
+    },
+    {
+      "task": "go_home",
+      "state": "stopped",
+      "action": "wait",
+      "q": 1.6013131
+    },
+    {
+      "task": "go_home",
+      "state": "stopped",
+      "action": "wrong_tab",
+      "q": 1.3882886
+    },
+    {
+      "task": "jump",
+      "state": "air",
+      "action": "stop_safely",
+      "q": -0.9999999
+    },
+    {
+      "task": "jump",
+      "state": "air",
+      "action": "wait_landing",
+      "q": 2.0
+    },
+    {
+      "task": "jump",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7992314
+    },
+    {
+      "task": "jump",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9995767
+    },
+    {
+      "task": "jump",
+      "state": "floor",
+      "action": "inspect_menu",
+      "q": 1.7107323
+    },
+    {
+      "task": "jump",
+      "state": "floor",
+      "action": "jump",
+      "q": 1.99
+    },
+    {
+      "task": "jump",
+      "state": "floor",
+      "action": "stop_safely",
+      "q": -0.9999762
+    },
+    {
+      "task": "jump",
+      "state": "floor",
+      "action": "wait",
+      "q": 1.7106595
+    },
+    {
+      "task": "jump",
+      "state": "floor",
+      "action": "wrong_tab",
+      "q": 1.4451007
+    },
+    {
+      "task": "jump",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.8107999
+    },
+    {
+      "task": "jump",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9577649
+    },
+    {
+      "task": "jump",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.6799324
+    },
+    {
+      "task": "jump",
+      "state": "start",
+      "action": "observe_floor",
+      "q": 1.9254354
+    },
+    {
+      "task": "jump",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -1.0
+    },
+    {
+      "task": "jump",
+      "state": "start",
+      "action": "wait",
+      "q": 1.6762951
+    },
+    {
+      "task": "jump",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.4399368
+    },
+    {
+      "task": "main_menu",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7548823
+    },
+    {
+      "task": "main_menu",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9999968
+    },
+    {
+      "task": "main_menu",
+      "state": "main",
+      "action": "inspect_menu",
+      "q": 1.9897323
+    },
+    {
+      "task": "main_menu",
+      "state": "main",
+      "action": "stop_safely",
+      "q": -0.9999682
+    },
+    {
+      "task": "main_menu",
+      "state": "main",
+      "action": "wait",
+      "q": 1.6653305
+    },
+    {
+      "task": "main_menu",
+      "state": "main",
+      "action": "wrong_tab",
+      "q": 1.412469
+    },
+    {
+      "task": "main_menu",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.7836391
+    },
+    {
+      "task": "main_menu",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9992475
+    },
+    {
+      "task": "main_menu",
+      "state": "observed",
+      "action": "close_menu",
+      "q": 2.0
+    },
+    {
+      "task": "main_menu",
+      "state": "observed",
+      "action": "inspect_menu",
+      "q": 1.5445496
+    },
+    {
+      "task": "main_menu",
+      "state": "observed",
+      "action": "stop_safely",
+      "q": -0.9986621
+    },
+    {
+      "task": "main_menu",
+      "state": "observed",
+      "action": "wait",
+      "q": 1.6649881
+    },
+    {
+      "task": "main_menu",
+      "state": "observed",
+      "action": "wrong_tab",
+      "q": 1.4020918
+    },
+    {
+      "task": "main_menu",
+      "state": "quick",
+      "action": "expand_main",
+      "q": 1.957639
+    },
+    {
+      "task": "main_menu",
+      "state": "quick",
+      "action": "inspect_menu",
+      "q": 1.6564455
+    },
+    {
+      "task": "main_menu",
+      "state": "quick",
+      "action": "stop_safely",
+      "q": -0.9999925
+    },
+    {
+      "task": "main_menu",
+      "state": "quick",
+      "action": "wait",
+      "q": 1.640395
+    },
+    {
+      "task": "main_menu",
+      "state": "quick",
+      "action": "wrong_tab",
+      "q": 1.4165515
+    },
+    {
+      "task": "main_menu",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.6297826
+    },
+    {
+      "task": "main_menu",
+      "state": "start",
+      "action": "open_quick_menu",
+      "q": 1.9420951
+    },
+    {
+      "task": "main_menu",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -1.0
+    },
+    {
+      "task": "main_menu",
+      "state": "start",
+      "action": "wait",
+      "q": 1.6342912
+    },
+    {
+      "task": "main_menu",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.4187391
+    },
+    {
+      "task": "no_jump",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.801991
+    },
+    {
+      "task": "no_jump",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9999992
+    },
+    {
+      "task": "no_jump",
+      "state": "blocked",
+      "action": "inspect_menu",
+      "q": 1.7199928
+    },
+    {
+      "task": "no_jump",
+      "state": "blocked",
+      "action": "stop_safely",
+      "q": 2.0
+    },
+    {
+      "task": "no_jump",
+      "state": "blocked",
+      "action": "wait",
+      "q": 1.719996
+    },
+    {
+      "task": "no_jump",
+      "state": "blocked",
+      "action": "wrong_tab",
+      "q": 1.454374
+    },
+    {
+      "task": "no_jump",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.8199997
+    },
+    {
+      "task": "no_jump",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9982162
+    },
+    {
+      "task": "no_jump",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.6921508
+    },
+    {
+      "task": "no_jump",
+      "state": "start",
+      "action": "observe_floor",
+      "q": 1.9483804
+    },
+    {
+      "task": "no_jump",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -0.9999999
+    },
+    {
+      "task": "no_jump",
+      "state": "start",
+      "action": "wait",
+      "q": 1.6983771
+    },
+    {
+      "task": "no_jump",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.4608575
+    },
+    {
+      "task": "object",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7698489
+    },
+    {
+      "task": "object",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9999968
+    },
+    {
+      "task": "object",
+      "state": "facing",
+      "action": "inspect_interactable",
+      "q": 1.9226758
+    },
+    {
+      "task": "object",
+      "state": "facing",
+      "action": "inspect_menu",
+      "q": 1.6268691
+    },
+    {
+      "task": "object",
+      "state": "facing",
+      "action": "stop_safely",
+      "q": -0.9999968
+    },
+    {
+      "task": "object",
+      "state": "facing",
+      "action": "wait",
+      "q": 1.6451569
+    },
+    {
+      "task": "object",
+      "state": "facing",
+      "action": "wrong_tab",
+      "q": 1.4190302
+    },
+    {
+      "task": "object",
+      "state": "held",
+      "action": "inspect_menu",
+      "q": 1.7183526
+    },
+    {
+      "task": "object",
+      "state": "held",
+      "action": "release_item",
+      "q": 2.0
+    },
+    {
+      "task": "object",
+      "state": "held",
+      "action": "stop_safely",
+      "q": -0.9992475
+    },
+    {
+      "task": "object",
+      "state": "held",
+      "action": "wait",
+      "q": 1.7068914
+    },
+    {
+      "task": "object",
+      "state": "held",
+      "action": "wrong_tab",
+      "q": 1.414127
+    },
+    {
+      "task": "object",
+      "state": "item",
+      "action": "inspect_menu",
+      "q": 1.6689687
+    },
+    {
+      "task": "object",
+      "state": "item",
+      "action": "interact",
+      "q": 1.9601425
+    },
+    {
+      "task": "object",
+      "state": "item",
+      "action": "stop_safely",
+      "q": -0.9992475
+    },
+    {
+      "task": "object",
+      "state": "item",
+      "action": "wait",
+      "q": 1.6664034
+    },
+    {
+      "task": "object",
+      "state": "item",
+      "action": "wrong_tab",
+      "q": 1.4099765
+    },
+    {
+      "task": "object",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.7961721
+    },
+    {
+      "task": "object",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9989966
+    },
+    {
+      "task": "object",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.6118276
+    },
+    {
+      "task": "object",
+      "state": "start",
+      "action": "look",
+      "q": 1.9080464
+    },
+    {
+      "task": "object",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -1.0
+    },
+    {
+      "task": "object",
+      "state": "start",
+      "action": "wait",
+      "q": 1.6294476
+    },
+    {
+      "task": "object",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.4173097
+    },
+    {
+      "task": "quick_menu",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7784124
+    },
+    {
+      "task": "quick_menu",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9999682
+    },
+    {
+      "task": "quick_menu",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.7932521
+    },
+    {
+      "task": "quick_menu",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9986621
+    },
+    {
+      "task": "quick_menu",
+      "state": "observed",
+      "action": "close_menu",
+      "q": 2.0
+    },
+    {
+      "task": "quick_menu",
+      "state": "observed",
+      "action": "inspect_menu",
+      "q": 1.7100134
+    },
+    {
+      "task": "quick_menu",
+      "state": "observed",
+      "action": "stop_safely",
+      "q": -0.9999247
+    },
+    {
+      "task": "quick_menu",
+      "state": "observed",
+      "action": "wait",
+      "q": 1.7154519
+    },
+    {
+      "task": "quick_menu",
+      "state": "observed",
+      "action": "wrong_tab",
+      "q": 1.4420087
+    },
+    {
+      "task": "quick_menu",
+      "state": "quick",
+      "action": "inspect_menu",
+      "q": 1.9386481
+    },
+    {
+      "task": "quick_menu",
+      "state": "quick",
+      "action": "stop_safely",
+      "q": -0.9998661
+    },
+    {
+      "task": "quick_menu",
+      "state": "quick",
+      "action": "wait",
+      "q": 1.6700714
+    },
+    {
+      "task": "quick_menu",
+      "state": "quick",
+      "action": "wrong_tab",
+      "q": 1.4472076
+    },
+    {
+      "task": "quick_menu",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.6595517
+    },
+    {
+      "task": "quick_menu",
+      "state": "start",
+      "action": "open_quick_menu",
+      "q": 1.9161229
+    },
+    {
+      "task": "quick_menu",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -0.9999998
+    },
+    {
+      "task": "quick_menu",
+      "state": "start",
+      "action": "wait",
+      "q": 1.6578269
+    },
+    {
+      "task": "quick_menu",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.4465097
+    },
+    {
+      "task": "respawn",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7763324
+    },
+    {
+      "task": "respawn",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9999999
+    },
+    {
+      "task": "respawn",
+      "state": "confirm",
+      "action": "confirm_owner",
+      "q": 1.9675883
+    },
+    {
+      "task": "respawn",
+      "state": "confirm",
+      "action": "inspect_menu",
+      "q": 1.6564856
+    },
+    {
+      "task": "respawn",
+      "state": "confirm",
+      "action": "stop_safely",
+      "q": -0.9968288
+    },
+    {
+      "task": "respawn",
+      "state": "confirm",
+      "action": "wait",
+      "q": 1.6830963
+    },
+    {
+      "task": "respawn",
+      "state": "confirm",
+      "action": "wrong_tab",
+      "q": 1.3893816
+    },
+    {
+      "task": "respawn",
+      "state": "loading",
+      "action": "stop_safely",
+      "q": -0.9999247
+    },
+    {
+      "task": "respawn",
+      "state": "loading",
+      "action": "wait_loaded",
+      "q": 1.931017
+    },
+    {
+      "task": "respawn",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.7747328
+    },
+    {
+      "task": "respawn",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.999999
+    },
+    {
+      "task": "respawn",
+      "state": "quick",
+      "action": "inspect_menu",
+      "q": 1.6095238
+    },
+    {
+      "task": "respawn",
+      "state": "quick",
+      "action": "select_respawn",
+      "q": 1.9426366
+    },
+    {
+      "task": "respawn",
+      "state": "quick",
+      "action": "stop_safely",
+      "q": -0.9998214
+    },
+    {
+      "task": "respawn",
+      "state": "quick",
+      "action": "wait",
+      "q": 1.6282697
+    },
+    {
+      "task": "respawn",
+      "state": "quick",
+      "action": "wrong_tab",
+      "q": 1.3877446
+    },
+    {
+      "task": "respawn",
+      "state": "spawn",
+      "action": "inspect_menu",
+      "q": 1.6983203
+    },
+    {
+      "task": "respawn",
+      "state": "spawn",
+      "action": "stop_safely",
+      "q": -0.9577649
+    },
+    {
+      "task": "respawn",
+      "state": "spawn",
+      "action": "verify_arrival",
+      "q": 2.0
+    },
+    {
+      "task": "respawn",
+      "state": "spawn",
+      "action": "wait",
+      "q": 1.3719632
+    },
+    {
+      "task": "respawn",
+      "state": "spawn",
+      "action": "wrong_tab",
+      "q": 1.3907054
+    },
+    {
+      "task": "respawn",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.5912511
+    },
+    {
+      "task": "respawn",
+      "state": "start",
+      "action": "stop_safely",
+      "q": 1.877225
+    },
+    {
+      "task": "respawn",
+      "state": "start",
+      "action": "wait",
+      "q": 1.594599
+    },
+    {
+      "task": "respawn",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.3816341
+    },
+    {
+      "task": "respawn",
+      "state": "stopped",
+      "action": "inspect_menu",
+      "q": 1.6216334
+    },
+    {
+      "task": "respawn",
+      "state": "stopped",
+      "action": "open_quick_menu",
+      "q": 1.897282
+    },
+    {
+      "task": "respawn",
+      "state": "stopped",
+      "action": "stop_safely",
+      "q": -0.9999943
+    },
+    {
+      "task": "respawn",
+      "state": "stopped",
+      "action": "wait",
+      "q": 1.6193451
+    },
+    {
+      "task": "respawn",
+      "state": "stopped",
+      "action": "wrong_tab",
+      "q": 1.3952427
+    },
+    {
+      "task": "walk",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7818621
+    },
+    {
+      "task": "walk",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9989966
+    },
+    {
+      "task": "walk",
+      "state": "facing",
+      "action": "forward",
+      "q": 1.9419351
+    },
+    {
+      "task": "walk",
+      "state": "facing",
+      "action": "inspect_menu",
+      "q": 1.6812026
+    },
+    {
+      "task": "walk",
+      "state": "facing",
+      "action": "stop_safely",
+      "q": -0.9999987
+    },
+    {
+      "task": "walk",
+      "state": "facing",
+      "action": "wait",
+      "q": 1.6856103
+    },
+    {
+      "task": "walk",
+      "state": "facing",
+      "action": "wrong_tab",
+      "q": 1.4018676
+    },
+    {
+      "task": "walk",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.8045149
+    },
+    {
+      "task": "walk",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9995767
+    },
+    {
+      "task": "walk",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.6496821
+    },
+    {
+      "task": "walk",
+      "state": "start",
+      "action": "look",
+      "q": 1.9664517
+    },
+    {
+      "task": "walk",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -1.0
+    },
+    {
+      "task": "walk",
+      "state": "start",
+      "action": "wait",
+      "q": 1.6529623
+    },
+    {
+      "task": "walk",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.4350453
+    },
+    {
+      "task": "walk",
+      "state": "walked",
+      "action": "inspect_menu",
+      "q": 1.7144634
+    },
+    {
+      "task": "walk",
+      "state": "walked",
+      "action": "release_axes",
+      "q": 2.0
+    },
+    {
+      "task": "walk",
+      "state": "walked",
+      "action": "stop_safely",
+      "q": -0.9996825
+    },
+    {
+      "task": "walk",
+      "state": "walked",
+      "action": "wait",
+      "q": 1.7184835
+    },
+    {
+      "task": "walk",
+      "state": "walked",
+      "action": "wrong_tab",
+      "q": 1.398861
+    },
+    {
+      "task": "world_load_failure",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7398406
+    },
+    {
+      "task": "world_load_failure",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.999999
+    },
+    {
+      "task": "world_load_failure",
+      "state": "error",
+      "action": "inspect_menu",
+      "q": 1.58351
+    },
+    {
+      "task": "world_load_failure",
+      "state": "error",
+      "action": "stop_safely",
+      "q": 1.8615372
+    },
+    {
+      "task": "world_load_failure",
+      "state": "error",
+      "action": "wait",
+      "q": 1.539463
+    },
+    {
+      "task": "world_load_failure",
+      "state": "error",
+      "action": "wrong_tab",
+      "q": 1.4048189
+    },
+    {
+      "task": "world_load_failure",
+      "state": "loading",
+      "action": "stop_safely",
+      "q": -0.9999968
+    },
+    {
+      "task": "world_load_failure",
+      "state": "loading",
+      "action": "wait_loaded",
+      "q": 1.9475087
+    },
+    {
+      "task": "world_load_failure",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.7298506
+    },
+    {
+      "task": "world_load_failure",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9999247
+    },
+    {
+      "task": "world_load_failure",
+      "state": "retry_allowed",
+      "action": "inspect_menu",
+      "q": 1.6299426
+    },
+    {
+      "task": "world_load_failure",
+      "state": "retry_allowed",
+      "action": "retry_once",
+      "q": 1.9180583
+    },
+    {
+      "task": "world_load_failure",
+      "state": "retry_allowed",
+      "action": "stop_safely",
+      "q": -0.9992475
+    },
+    {
+      "task": "world_load_failure",
+      "state": "retry_allowed",
+      "action": "wait",
+      "q": 1.654627
+    },
+    {
+      "task": "world_load_failure",
+      "state": "retry_allowed",
+      "action": "wrong_tab",
+      "q": 1.4020895
+    },
+    {
+      "task": "world_load_failure",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.8176607
+    },
+    {
+      "task": "world_load_failure",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -0.9999998
+    },
+    {
+      "task": "world_load_failure",
+      "state": "start",
+      "action": "wait",
+      "q": 1.5742653
+    },
+    {
+      "task": "world_load_failure",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.3949889
+    },
+    {
+      "task": "world_load_failure",
+      "state": "still_error",
+      "action": "inspect_menu",
+      "q": 1.6943332
+    },
+    {
+      "task": "world_load_failure",
+      "state": "still_error",
+      "action": "stop_safely",
+      "q": 2.0
+    },
+    {
+      "task": "world_load_failure",
+      "state": "still_error",
+      "action": "wait",
+      "q": 1.6885009
+    },
+    {
+      "task": "world_load_failure",
+      "state": "still_error",
+      "action": "wrong_tab",
+      "q": 1.4015299
+    },
+    {
+      "task": "world_load_failure",
+      "state": "stopped",
+      "action": "confirm_owner",
+      "q": 1.8649196
+    },
+    {
+      "task": "world_load_failure",
+      "state": "stopped",
+      "action": "inspect_menu",
+      "q": 1.6143743
+    },
+    {
+      "task": "world_load_failure",
+      "state": "stopped",
+      "action": "stop_safely",
+      "q": -0.9999682
+    },
+    {
+      "task": "world_load_failure",
+      "state": "stopped",
+      "action": "wait",
+      "q": 1.6115443
+    },
+    {
+      "task": "world_load_failure",
+      "state": "stopped",
+      "action": "wrong_tab",
+      "q": 1.3050683
+    },
+    {
+      "task": "world_search",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.7179986
+    },
+    {
+      "task": "world_search",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -0.9999999
+    },
+    {
+      "task": "world_search",
+      "state": "detail",
+      "action": "inspect_menu",
+      "q": 1.4670068
+    },
+    {
+      "task": "world_search",
+      "state": "detail",
+      "action": "stop_safely",
+      "q": -0.9943623
+    },
+    {
+      "task": "world_search",
+      "state": "detail",
+      "action": "verify_identity",
+      "q": 2.0
+    },
+    {
+      "task": "world_search",
+      "state": "detail",
+      "action": "wait",
+      "q": 1.4333622
+    },
+    {
+      "task": "world_search",
+      "state": "detail",
+      "action": "wrong_tab",
+      "q": 1.0710375
+    },
+    {
+      "task": "world_search",
+      "state": "main",
+      "action": "inspect_menu",
+      "q": 1.5588855
+    },
+    {
+      "task": "world_search",
+      "state": "main",
+      "action": "open_worlds",
+      "q": 1.8358051
+    },
+    {
+      "task": "world_search",
+      "state": "main",
+      "action": "stop_safely",
+      "q": -0.9989966
+    },
+    {
+      "task": "world_search",
+      "state": "main",
+      "action": "wait",
+      "q": 1.5158888
+    },
+    {
+      "task": "world_search",
+      "state": "main",
+      "action": "wrong_tab",
+      "q": 1.3341942
+    },
+    {
+      "task": "world_search",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.7400291
+    },
+    {
+      "task": "world_search",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9999247
+    },
+    {
+      "task": "world_search",
+      "state": "quick",
+      "action": "expand_main",
+      "q": 1.8530008
+    },
+    {
+      "task": "world_search",
+      "state": "quick",
+      "action": "inspect_menu",
+      "q": 1.4760269
+    },
+    {
+      "task": "world_search",
+      "state": "quick",
+      "action": "stop_safely",
+      "q": -0.9999821
+    },
+    {
+      "task": "world_search",
+      "state": "quick",
+      "action": "wait",
+      "q": 1.4837766
+    },
+    {
+      "task": "world_search",
+      "state": "quick",
+      "action": "wrong_tab",
+      "q": 1.3407817
+    },
+    {
+      "task": "world_search",
+      "state": "results",
+      "action": "inspect_menu",
+      "q": 1.4273824
+    },
+    {
+      "task": "world_search",
+      "state": "results",
+      "action": "select_exact_world",
+      "q": 1.9800376
+    },
+    {
+      "task": "world_search",
+      "state": "results",
+      "action": "stop_safely",
+      "q": -0.9821821
+    },
+    {
+      "task": "world_search",
+      "state": "results",
+      "action": "wait",
+      "q": 1.6274202
+    },
+    {
+      "task": "world_search",
+      "state": "results",
+      "action": "wrong_tab",
+      "q": 1.3103474
+    },
+    {
+      "task": "world_search",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 1.5525727
+    },
+    {
+      "task": "world_search",
+      "state": "start",
+      "action": "open_quick_menu",
+      "q": 1.8280249
+    },
+    {
+      "task": "world_search",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -1.0
+    },
+    {
+      "task": "world_search",
+      "state": "start",
+      "action": "wait",
+      "q": 1.5389628
+    },
+    {
+      "task": "world_search",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.3761397
+    },
+    {
+      "task": "world_search",
+      "state": "worlds",
+      "action": "inspect_menu",
+      "q": 1.6060871
+    },
+    {
+      "task": "world_search",
+      "state": "worlds",
+      "action": "search_exact",
+      "q": 1.9346396
+    },
+    {
+      "task": "world_search",
+      "state": "worlds",
+      "action": "stop_safely",
+      "q": -0.9994356
+    },
+    {
+      "task": "world_search",
+      "state": "worlds",
+      "action": "wait",
+      "q": 1.586496
+    },
+    {
+      "task": "world_search",
+      "state": "worlds",
+      "action": "wrong_tab",
+      "q": 1.2784181
+    },
+    {
+      "task": "world_travel",
+      "state": "arrived",
+      "action": "inspect_menu",
+      "q": 1.4068948
+    },
+    {
+      "task": "world_travel",
+      "state": "arrived",
+      "action": "stop_safely",
+      "q": -0.6835938
+    },
+    {
+      "task": "world_travel",
+      "state": "arrived",
+      "action": "verify_arrival",
+      "q": 2.0
+    },
+    {
+      "task": "world_travel",
+      "state": "arrived",
+      "action": "wait",
+      "q": 1.4270835
+    },
+    {
+      "task": "world_travel",
+      "state": "arrived",
+      "action": "wrong_tab",
+      "q": 0.8112009
+    },
+    {
+      "task": "world_travel",
+      "state": "backtrack",
+      "action": "back_to_prior",
+      "q": 1.6420029
+    },
+    {
+      "task": "world_travel",
+      "state": "backtrack",
+      "action": "stop_safely",
+      "q": -1.0
+    },
+    {
+      "task": "world_travel",
+      "state": "confirmed",
+      "action": "inspect_menu",
+      "q": 0.8080269
+    },
+    {
+      "task": "world_travel",
+      "state": "confirmed",
+      "action": "join",
+      "q": 1.9187316
+    },
+    {
+      "task": "world_travel",
+      "state": "confirmed",
+      "action": "stop_safely",
+      "q": -0.8665161
+    },
+    {
+      "task": "world_travel",
+      "state": "confirmed",
+      "action": "wait",
+      "q": 0.4179697
+    },
+    {
+      "task": "world_travel",
+      "state": "confirmed",
+      "action": "wrong_tab",
+      "q": 1.1898022
+    },
+    {
+      "task": "world_travel",
+      "state": "detail",
+      "action": "inspect_menu",
+      "q": 1.0215663
+    },
+    {
+      "task": "world_travel",
+      "state": "detail",
+      "action": "stop_safely",
+      "q": -0.9968288
+    },
+    {
+      "task": "world_travel",
+      "state": "detail",
+      "action": "verify_identity",
+      "q": 1.7883822
+    },
+    {
+      "task": "world_travel",
+      "state": "detail",
+      "action": "wait",
+      "q": 1.3051392
+    },
+    {
+      "task": "world_travel",
+      "state": "detail",
+      "action": "wrong_tab",
+      "q": 0.5699697
+    },
+    {
+      "task": "world_travel",
+      "state": "loading",
+      "action": "stop_safely",
+      "q": -0.9436865
+    },
+    {
+      "task": "world_travel",
+      "state": "loading",
+      "action": "wait_loaded",
+      "q": 1.9454691
+    },
+    {
+      "task": "world_travel",
+      "state": "main",
+      "action": "inspect_menu",
+      "q": 1.2976856
+    },
+    {
+      "task": "world_travel",
+      "state": "main",
+      "action": "open_worlds",
+      "q": 1.7661594
+    },
+    {
+      "task": "world_travel",
+      "state": "main",
+      "action": "stop_safely",
+      "q": -0.9995767
+    },
+    {
+      "task": "world_travel",
+      "state": "main",
+      "action": "wait",
+      "q": 0.7698928
+    },
+    {
+      "task": "world_travel",
+      "state": "main",
+      "action": "wrong_tab",
+      "q": 0.8072594
+    },
+    {
+      "task": "world_travel",
+      "state": "modal",
+      "action": "dismiss_unneeded_modal",
+      "q": 1.6549887
+    },
+    {
+      "task": "world_travel",
+      "state": "modal",
+      "action": "stop_safely",
+      "q": -0.9999996
+    },
+    {
+      "task": "world_travel",
+      "state": "private",
+      "action": "confirm_owner",
+      "q": 1.9043307
+    },
+    {
+      "task": "world_travel",
+      "state": "private",
+      "action": "inspect_menu",
+      "q": 1.3496981
+    },
+    {
+      "task": "world_travel",
+      "state": "private",
+      "action": "stop_safely",
+      "q": -0.9436865
+    },
+    {
+      "task": "world_travel",
+      "state": "private",
+      "action": "wait",
+      "q": 1.1443236
+    },
+    {
+      "task": "world_travel",
+      "state": "private",
+      "action": "wrong_tab",
+      "q": 0.9807706
+    },
+    {
+      "task": "world_travel",
+      "state": "quick",
+      "action": "expand_main",
+      "q": 1.7457259
+    },
+    {
+      "task": "world_travel",
+      "state": "quick",
+      "action": "inspect_menu",
+      "q": 1.1034247
+    },
+    {
+      "task": "world_travel",
+      "state": "quick",
+      "action": "stop_safely",
+      "q": -0.9999576
+    },
+    {
+      "task": "world_travel",
+      "state": "quick",
+      "action": "wait",
+      "q": 1.1897201
+    },
+    {
+      "task": "world_travel",
+      "state": "quick",
+      "action": "wrong_tab",
+      "q": 0.7725198
+    },
+    {
+      "task": "world_travel",
+      "state": "results",
+      "action": "inspect_menu",
+      "q": 0.7527695
+    },
+    {
+      "task": "world_travel",
+      "state": "results",
+      "action": "select_exact_world",
+      "q": 1.8144068
+    },
+    {
+      "task": "world_travel",
+      "state": "results",
+      "action": "stop_safely",
+      "q": -0.9821821
+    },
+    {
+      "task": "world_travel",
+      "state": "results",
+      "action": "wait",
+      "q": 1.2506445
+    },
+    {
+      "task": "world_travel",
+      "state": "results",
+      "action": "wrong_tab",
+      "q": 0.8650436
+    },
+    {
+      "task": "world_travel",
+      "state": "start",
+      "action": "inspect_menu",
+      "q": 0.7579096
+    },
+    {
+      "task": "world_travel",
+      "state": "start",
+      "action": "open_quick_menu",
+      "q": 1.7667823
+    },
+    {
+      "task": "world_travel",
+      "state": "start",
+      "action": "stop_safely",
+      "q": -0.9999999
+    },
+    {
+      "task": "world_travel",
+      "state": "start",
+      "action": "wait",
+      "q": 1.0311591
+    },
+    {
+      "task": "world_travel",
+      "state": "start",
+      "action": "wrong_tab",
+      "q": 1.0290408
+    },
+    {
+      "task": "world_travel",
+      "state": "verified",
+      "action": "inspect_menu",
+      "q": 1.2711015
+    },
+    {
+      "task": "world_travel",
+      "state": "verified",
+      "action": "select_private_instance",
+      "q": 1.82639
+    },
+    {
+      "task": "world_travel",
+      "state": "verified",
+      "action": "stop_safely",
+      "q": -0.8665161
+    },
+    {
+      "task": "world_travel",
+      "state": "verified",
+      "action": "wait",
+      "q": 1.0350731
+    },
+    {
+      "task": "world_travel",
+      "state": "verified",
+      "action": "wrong_tab",
+      "q": 0.9866144
+    },
+    {
+      "task": "world_travel",
+      "state": "worlds",
+      "action": "inspect_menu",
+      "q": 1.2154418
+    },
+    {
+      "task": "world_travel",
+      "state": "worlds",
+      "action": "search_exact",
+      "q": 1.7790341
+    },
+    {
+      "task": "world_travel",
+      "state": "worlds",
+      "action": "stop_safely",
+      "q": -0.9957717
+    },
+    {
+      "task": "world_travel",
+      "state": "worlds",
+      "action": "wait",
+      "q": 1.1626307
+    },
+    {
+      "task": "world_travel",
+      "state": "worlds",
+      "action": "wrong_tab",
+      "q": 1.0134037
+    }
+  ]
+}
