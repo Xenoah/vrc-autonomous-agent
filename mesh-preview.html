@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Depth Atlas FPV</title><style>
+*{box-sizing:border-box}body{background:#0b111a;color:#d6e7f3;font:15px system-ui;margin:0;padding:20px}header{display:flex;gap:16px;align-items:center;flex-wrap:wrap}h1{font-size:24px;margin:0}a{color:#76dce9}#state{padding:6px 12px;border:1px solid #698793;border-radius:5px;color:#f8cb83}main{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:16px}section{border:1px solid #28445b;background:#101e2b;padding:12px;border-radius:10px}canvas{width:100%;background:#08111a;border-radius:5px;display:block;aspect-ratio:4/3}button{background:#20374a;color:#e4faff;border:1px solid #456a80;padding:8px 12px;border-radius:5px;margin:4px 4px 4px 0;cursor:pointer}label{color:#a9bfd0}#legend{height:12px;background:linear-gradient(to right,#ff534d,#ffe468,#50df8b,#44ccff,#526aff);border-radius:6px;margin:12px 0}#numbers{white-space:pre-line;color:#abcada;font:14px monospace}small{color:#8ca5b6} @media(max-width:780px){main{grid-template-columns:1fr}}
+</style></head><body><header><h1>DEPTH ATLAS / FPV</h1><span id="state">WAIT</span><a href="/map">空間マップ</a><a href="/">監視</a></header><main><section><h2>観測カメラ視点</h2><canvas id="fpv" width="960" height="720"></canvas><div><button id="reset">FPVに戻す</button><button id="wire">メッシュ線 ON/OFF</button><button id="ids">目印ID ON/OFF</button><button id="refresh">再取得</button></div><small>ドラッグで回転、ホイールでズーム。FPVは登録済み観測姿勢。未観測部分は空白。</small></section><section><h2>確認済みデプスマップ</h2><canvas id="depth" width="320" height="240"></canvas><div id="legend"></div><label>近距離 → 遠距離 / 黒＝不明</label><pre id="numbers"></pre><small>実測入力がない場合は合成デモと明記する。画面・ワールドの生データは公開しない。</small></section></main><script>
+let data=null,yaw=0,pitch=0,zoom=1,wire=true,ids=true,drag=null,pending=false;
+const $=id=>document.getElementById(id),C=$("fpv"),ctx=C.getContext("2d");
+function color(z){let t=Math.max(0,Math.min(1,(z-.15)/4.85));let h=(t*240);return "hsl("+h+",88%,61%)"}
+function cameraPoint(p,cam){let q=p.map((v,i)=>v-cam.translation[i]),r=cam.rotation;
+ let x=q[0]*r[0][0]+q[1]*r[1][0]+q[2]*r[2][0],y=q[0]*r[0][1]+q[1]*r[1][1]+q[2]*r[2][1],z=q[0]*r[0][2]+q[1]*r[1][2]+q[2]*r[2][2];
+ let a=Math.cos(yaw)*x-Math.sin(yaw)*z,b=Math.sin(yaw)*x+Math.cos(yaw)*z;
+ let d=Math.cos(pitch)*y-Math.sin(pitch)*b,e=Math.sin(pitch)*y+Math.cos(pitch)*b;
+ if(e<=.05)return null;return [(cam.fx*a/e*zoom+cam.cx)*C.width/cam.width,(cam.fy*d/e*zoom+cam.cy)*C.height/cam.height,e]
+}
+function render(){pending=false;ctx.clearRect(0,0,C.width,C.height);ctx.fillStyle="#08111a";ctx.fillRect(0,0,C.width,C.height);
+ if(!data||!data.camera){ctx.fillStyle="#bbcbd7";ctx.font="24px monospace";ctx.fillText("WAIT / no verified depth source",35,70);return}
+ let v=data.vertices.map(p=>cameraPoint(p,data.camera)),tris=[];
+ for(let face of (data.quads||data.faces)){let p=face.map(i=>v[i]);if(p.some(x=>!x))continue;let z=p.reduce((sum,q)=>sum+q[2],0)/p.length;tris.push([p,z])}
+ tris.sort((a,b)=>b[1]-a[1]);for(let [p,z] of tris){ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let q of p.slice(1))ctx.lineTo(q[0],q[1]);ctx.closePath();ctx.globalAlpha=.31;ctx.fillStyle=color(z);ctx.fill();if(wire){ctx.globalAlpha=.68;ctx.lineWidth=.8;ctx.strokeStyle=color(z);ctx.stroke()}}
+ ctx.globalAlpha=1;if(ids){ctx.font="12px monospace";for(let m of data.markers){let p=cameraPoint(m.position,data.camera);if(!p||p[0]<0||p[0]>C.width||p[1]<0||p[1]>C.height)continue;ctx.fillStyle="#f7f7df";ctx.fillRect(p[0]-3,p[1]-3,6,6);ctx.fillText(m.id,p[0]+6,p[1]-4)}}
+ ctx.fillStyle="#b8dce6";ctx.font="18px monospace";ctx.fillText(yaw||pitch||zoom!==1?"VIEW / rotated":"FPV / anchor camera",16,28)}
+function schedule(){if(!pending){pending=true;requestAnimationFrame(render)}}
+function drawDepth(){let c=$("depth"),g=c.getContext("2d");g.fillStyle="#08111a";g.fillRect(0,0,c.width,c.height);if(!data||!data.depth.length)return;let h=data.depth.length,w=data.depth[0].length;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let z=data.depth[y][x];if(z<0)continue;g.fillStyle=color(z);g.fillRect(x*c.width/w,y*c.height/h,Math.ceil(c.width/w),Math.ceil(c.height/h))}}
+async function load(){try{let r=await fetch("/api/mesh",{cache:"no-store"});if(!r.ok)throw Error("unavailable");data=await r.json();$("state").textContent=data.source==="synthetic_calibrated_depth_demo"?"SYNTHETIC / 実測ではない":data.state;
+ $("numbers").textContent="Source: "+data.source+"\nCoverage: "+(100*data.coverage).toFixed(1)+"%\nViews: "+data.views+"\nVertices: "+data.vertices.length+"\nQuads: "+(data.quads||[]).length+"\nFine triangles: "+data.faces.length+"\nMarkers: "+data.markers.length;
+ }catch(e){data=null;$("state").textContent="WAIT / 未取得";$("numbers").textContent=""}drawDepth();schedule()}
+$("reset").onclick=()=>{yaw=pitch=0;zoom=1;schedule()};$("wire").onclick=()=>{wire=!wire;schedule()};$("ids").onclick=()=>{ids=!ids;schedule()};$("refresh").onclick=load;
+C.onpointerdown=e=>{drag=[e.clientX,e.clientY];C.setPointerCapture(e.pointerId)};C.onpointerup=C.onpointercancel=()=>drag=null;C.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.004;pitch=Math.max(-1,Math.min(1,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY];schedule()}};
+C.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));schedule()};load();setInterval(load,2000)
+</script></body></html>
+

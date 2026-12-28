@@ -1,0 +1,15 @@
+# v0.24: depth-first visible-space atlas prototype
+Depth is the source of truth. Calibrated stereo or another independently verified depth source produces depth maps; verified camera-to-atlas poses register them. No guessed pose, monocular metric claims, or direct game memory access.
+- Reproject each anchor depth pixel into up to five translated views. Confirm only matching depth, reject free-space contradiction, ignore occlusion. No single-view fill. Reject duplicate timestamps, other epoch, invalid calibration, bad pose, sub-15 mm baseline.
+- Build triangles on a small pixel grid; verify every intervening pixel and reject depth discontinuities. Output partial **visible** geometry only; unseen/textureless areas remain unknown.
+- Local virtual marker IDs are assigned to spatially spaced confirmed surface locations, matched one-to-one on re-observation; no claim of semantic object identity, no placement in VRChat or editing the world. Marker checkpoint/restore preserves IDs within the same epoch.
+- Synthetic two-plane demo: `python -B -X utf8 depth_atlas.py --demo --save`. 100 fresh noisy re-observations with known camera positions; the preview is explicitly synthetic. `/mesh` and `/api/mesh` in dashboard are read-only. Does not authorize traversal or replace collision guards.
+- Live VRChat depth acquisition, metric pose calibration and multi-anchor fusion across a whole world remain unverified. A white/featureless surface cannot be resolved by image-only stereo matching. No claim of full mesh or real-world measurement.
+
+
+- Browser FPV: /mesh uses an embedded dependency-free Canvas 3D projection, depth colors, mesh triangles, markers, and orbit controls. Demo camera starts at its measured synthetic anchor pose. The existing game overlay accepts in-process verified depth packets only if frame ID, epoch, viewport and age match; Tk uses 25 percent stipple fill with mesh lines. The live depth producer remains unavailable, so no synthetic information is drawn over VRChat.
+
+- spatial_engine.py provides bounded scene geometry and ray/triangle distance queries; a miss returns UNKNOWN (not free space). A synthetic textured stereo pair sequence tests depth -> mesh -> raycast at 1.6 m.
+
+## K16 validation, 2026-12-28
+100 synthetic noisy observations at 320x240, three poses: median 92.34 ms, p95 97.99 ms (mesh, quad optimization and marker update only), minimum confirmed pixel fraction 99.86%, minimum 8882 fine triangles. All initial marker IDs retained across 100 observations, 41 final markers. Last preview 4796 vertices / 8980 fine triangles / 911 optimized quads. Aligned 4x4 and 2x2 cell mergers require fully confirmed interior and <=15 mm plane residual. Fine triangles retained for ray queries. Textured stereo fixture chain separately tested at 1.6 m, not real VRChat. Trusted local compressed depth-map checkpoint stores original maps, calibrated poses and marker IDs, no RGB; same-epoch restore verified. Both LAN and loopback dashboard endpoints returned HTTP 200; JS smoke exercised rendering through mocked Canvas. Actual VRChat depth, pose source and overlay display are not yet verified.

@@ -45,7 +45,7 @@ class Observer:
     def __init__(self,hwnd,semantic=False,atlas=None,sign_registry=None,fast_detector=False,local_only=False,ad_filter=True):
         if local_only and (semantic or atlas or sign_registry):raise ValueError("public local-only mode disables semantic, atlas and registry")
         self.local_only=local_only;self.ad_filter=ad_filter;self.structure={"lines":[],"vanishing":None};self.last_structure=0.;self.structure_ms=None
-        self.hwnd=hwnd;self.lock=threading.Lock();self.latest={"state":"WAIT","points":[]};self.prev=None;self.key=None;self.last=0;self.last_pose=0;self.rate=15;self.next_due=0.;self.recovery=Recovery();self.count=0;self.last_write=0;self.closed=False;self.semantic=SemanticWorker(infer=lambda rgb:__import__("semantic_perception").inspect(rgb,verified_sign=sign_registry.verify if sign_registry else None,exclude_hud=True,include_masks=True)) if semantic else None;self.revision=0;self.size=None;self.stable=0;self.atlas=atlas;self.last_atlas=0;self.atlas_state="WAIT" if atlas else "OFF";self.audit_active=False;self.audit_count=0;self.audit_leaks=0;self.audit_ui={};self.audit_times=[];self.sign_registry=sign_registry;self.sign_boxes=[];self.sign_ref=None;self.sign_rev=-1;self.last_sign=0;self.last_fallback=0;self.sample_times=deque(maxlen=30);self.ewma_ms=15.;self.fast=None;self.landmark_worker=None;self.atlas_worker=None
+        self.hwnd=hwnd;self.lock=threading.Lock();self.depth_packet=None;self.latest={"state":"WAIT","points":[]};self.prev=None;self.key=None;self.last=0;self.last_pose=0;self.rate=15;self.next_due=0.;self.recovery=Recovery();self.count=0;self.last_write=0;self.closed=False;self.semantic=SemanticWorker(infer=lambda rgb:__import__("semantic_perception").inspect(rgb,verified_sign=sign_registry.verify if sign_registry else None,exclude_hud=True,include_masks=True)) if semantic else None;self.revision=0;self.size=None;self.stable=0;self.atlas=atlas;self.last_atlas=0;self.atlas_state="WAIT" if atlas else "OFF";self.audit_active=False;self.audit_count=0;self.audit_leaks=0;self.audit_ui={};self.audit_times=[];self.sign_registry=sign_registry;self.sign_boxes=[];self.sign_ref=None;self.sign_rev=-1;self.last_sign=0;self.last_fallback=0;self.sample_times=deque(maxlen=30);self.ewma_ms=15.;self.fast=None;self.landmark_worker=None;self.atlas_worker=None
         from perception_workers import LandmarkWorker,AtlasWorker
         if sign_registry:self.landmark_worker=LandmarkWorker(sign_registry)
         if atlas:self.atlas_worker=AtlasWorker(atlas)
@@ -170,8 +170,16 @@ def overlay(hwnd,observer,audit=False):
                 u.SetWindowPos(ow,-1,rect.left,rect.top,w,h,0x0010|0x0040)
                 import tkinter.font as tkfont
                 cached_fonts=(tkfont.Font(family="Meiryo",size=max(11,int(h*.018)),weight="bold"),tkfont.Font(family="Consolas",size=max(10,int(h*.014))))
-            with observer.lock:d=observer.latest.copy()
-            fid=d.get("frame_id")
+            with observer.lock:
+                d=observer.latest.copy();depth_packet=observer.depth_packet
+            # In-process verified depth producer only. No synthetic demo, LAN input, or file feed.
+            depth_items=[]
+            if depth_packet is not None:
+                from depth_overlay import primitives
+                from connection_state import current
+                depth_items=primitives(depth_packet,frame_id=d.get("frame_id"),epoch=current()["epoch"],
+                    viewport=d.get("viewport",()),now=time.monotonic())
+            fid=(d.get("frame_id"),depth_packet.stamp if depth_items else None)
             if not audit and displayed_frame==fid and time.time()-d.get("updated",0)<=1.0:
                 root.after(33,tick);return
             displayed_frame=fid
@@ -181,6 +189,9 @@ def overlay(hwnd,observer,audit=False):
                 canvas.create_text(16,20,text="VIEWPORT CHANGED / WAIT",anchor="w",fill="#ffbc72");root.after(100,tick);return
             if time.time()-d.get("updated",0)>1.0:
                 canvas.create_text(16,20,text="STALE / WAIT",anchor="w",fill="#ffbc72");root.after(100,tick);return
+            if depth_items:
+                from depth_overlay import draw
+                draw(canvas,depth_items,w,h)
             font,smallfont=cached_fonts
             for item in d.get("detections",[]):
                 spec=display_label(item)

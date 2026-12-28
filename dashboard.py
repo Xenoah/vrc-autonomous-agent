@@ -65,6 +65,16 @@ def identity_summary():
         ids={k:k[:12] for k,_ in d['places'][:24]}
         return {'places':[{'id':ids[k],'templates':n} for k,n in d['places'][:24]],'edges':[{'source':ids[a],'target':ids[b],'movement':c} for a,b,c in d['edges'][-80:] if a in ids and b in ids],'feature_ids':d['serial'],'metric':False}
     except (OSError,ValueError,TypeError,KeyError,IndexError):return {'places':[],'edges':[],'feature_ids':0}
+def mesh_preview():
+    # Only the explicit synthetic demo is served for now. Never claim live scan.
+    try:
+        p=ROOT/"training-runs"/"mesh-preview.json"
+        if p.stat().st_size>2_000_000:return None
+        d=json.loads(p.read_text(encoding="utf-8"))
+        if d.get("source")!="synthetic_calibrated_depth_demo" or not d.get("camera"):return None
+        if len(d.get("vertices",[]))>20000 or len(d.get("faces",[]))>40000:return None
+        return d
+    except (OSError,ValueError,TypeError):return None
 def snapshot():
     return {"version":"0.12.0","agent":agent_summary(),"autonomy":autonomy_summary(),"identity":identity_summary(),"live_motion":False,"model_free":True,"progress":read_progress(),"real":real_summary(),"tool_replay":tool_replay_summary(),"evidence":evidence_list(),"skills":[{"id":k,"title":v[1]} for k,v in TASKS.items()],"scenarios":{k:scenario(k) for k in ("clear","cliff","avatar","stale","unknown","shop","public")},"procedures":{k:skill_steps(k) for k in TASKS}}
 def document(data):
@@ -94,6 +104,12 @@ class Handler(BaseHTTPRequestHandler):
             self.output(document(snapshot()).encode("utf-8"),"text/html; charset=utf-8")
         elif path.path=="/map":
             self.output((ROOT/"map-preview.html").read_bytes(),"text/html; charset=utf-8")
+        elif path.path=="/mesh":
+            self.output((ROOT/"mesh-preview.html").read_bytes(),"text/html; charset=utf-8")
+        elif path.path=="/api/mesh":
+            mesh=mesh_preview()
+            if mesh is None:self.send_error(503)
+            else:self.output(json.dumps(mesh,allow_nan=False).encode(),"application/json")
         elif path.path=="/api/map":
             self.output(json.dumps(map_summary(),ensure_ascii=False).encode(),"application/json")
         elif path.path=="/api/cloud":
@@ -131,6 +147,3 @@ if __name__=="__main__":
         srv=ThreadingHTTPServer((bind,8765),Handler);srv.allowed_network=network
         print("Read-only dashboard:",bind, "allowed subnet:",network,flush=True)
         srv.serve_forever()
-
-
-
